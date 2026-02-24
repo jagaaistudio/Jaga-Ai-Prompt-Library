@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAGA AI – Prompt Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ════════════════════════════════════════════
+   DESIGN SYSTEM
+════════════════════════════════════════════ */
+:root {
+  --bg: #080b14;
+  --bg2: #0e1220;
+  --bg3: #141825;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --surface3: rgba(255,255,255,0.11);
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --border3: rgba(255,255,255,0.2);
+  --text: #e8eaf6;
+  --text2: #8b90b0;
+  --text3: #4a4f6a;
+  --accent: #6366f1; /* indigo */
+  --accent2: #06b6d4; /* cyan */
+  --accent3: #f97316; /* orange */
+  --accent4: #10b981; /* emerald */
+  --accent5: #f43f5e; /* rose */
+  --accent6: #a855f7; /* purple */
+  --g1: linear-gradient(135deg,#6366f1,#a855f7);
+  --g2: linear-gradient(135deg,#06b6d4,#10b981);
+  --g3: linear-gradient(135deg,#f97316,#f43f5e);
+  --glow1: 0 0 40px rgba(99,102,241,0.2);
+  --glow2: 0 0 40px rgba(6,182,212,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --font2: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --nav-h: 68px;
+  --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"] {
+  --bg: #f0f2f8;
+  --bg2: #e6e9f4;
+  --bg3: #dce0ef;
+  --surface: rgba(255,255,255,0.7);
+  --surface2: rgba(255,255,255,0.85);
+  --surface3: rgba(255,255,255,0.95);
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --border3: rgba(0,0,0,0.18);
+  --text: #16172b;
+  --text2: #4c4f70;
+  --text3: #9496b5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6;transition:background 0.3s,color 0.3s}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border3);border-radius:99px}
+
+/* ════════════════════════════════════════════
+   ANIMATED BACKGROUND
+════════════════════════════════════════════ */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat 15s ease-in-out infinite}
+.orb:nth-child(1){width:600px;height:600px;background:rgba(99,102,241,0.1);top:-15%;left:-10%;animation-delay:0s}
+.orb:nth-child(2){width:500px;height:500px;background:rgba(168,85,247,0.08);bottom:-10%;right:-10%;animation-delay:-5s}
+.orb:nth-child(3){width:400px;height:400px;background:rgba(6,182,212,0.07);top:40%;right:20%;animation-delay:-10s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-30px) scale(1.05)}66%{transform:translate(-20px,20px) scale(0.95)}}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:48px 48px}
+[data-theme="light"] .grid-bg{background-image:linear-gradient(rgba(0,0,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.03) 1px,transparent 1px)}
+
+/* ════════════════════════════════════════════
+   LOADING SCREEN
+════════════════════════════════════════════ */
+#loadScreen{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.5s}
+#loadScreen.fade{opacity:0;pointer-events:none}
+.load-logo{width:80px;height:80px;position:relative}
+.ll-ring{position:absolute;inset:0;border:3px solid transparent;border-top-color:#6366f1;border-right-color:#06b6d4;border-radius:50%;animation:spin 1.5s linear infinite}
+.ll-ring2{position:absolute;inset:8px;border:3px solid transparent;border-bottom-color:#a855f7;border-left-color:#f97316;border-radius:50%;animation:spin 1.2s linear infinite reverse}
+.ll-core{position:absolute;inset:18px;background:var(--g1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:0.7rem;font-family:var(--font2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-txt{font-family:var(--font2);font-size:1.1rem;font-weight:700;color:var(--text2)}
+.load-bar{width:200px;height:3px;background:var(--border);border-radius:99px;overflow:hidden}
+.load-fill{height:100%;background:var(--g1);border-radius:99px;animation:loadAnim 1.8s ease-out forwards}
+@keyframes loadAnim{from{width:0%}to{width:100%}}
+
+/* ════════════════════════════════════════════
+   LOGO COMPONENT
+════════════════════════════════════════════ */
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.logo-ring-wrap{position:relative;width:36px;height:36px;flex-shrink:0}
+.logo-r1{position:absolute;inset:0;border:2.5px solid transparent;border-top-color:#6366f1;border-right-color:#06b6d4;border-radius:50%;animation:spin 2.5s linear infinite}
+.logo-r2{position:absolute;inset:6px;border:2px solid transparent;border-bottom-color:#a855f7;border-left-color:#f97316;border-radius:50%;animation:spin 1.8s linear infinite reverse}
+.logo-core{position:absolute;inset:12px;background:var(--g1);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.logo-text-span{font-family:var(--font2);font-weight:700;font-size:1.15rem;letter-spacing:-0.01em}
+.lt-j{color:#6366f1}.lt-a1{color:#a855f7}.lt-g{color:#06b6d4}.lt-a2{color:#f97316}.lt-ai{color:var(--text2);font-weight:400;font-size:0.85rem;margin-left:2px}
+
+/* HERO LOGO */
+.hero-logo{width:100px;height:100px;position:relative;margin:0 auto}
+.hl-r1{position:absolute;inset:0;border:4px solid transparent;border-top-color:#6366f1;border-right-color:#06b6d4;border-radius:50%;animation:spin 2.5s linear infinite}
+.hl-r2{position:absolute;inset:10px;border:3px solid transparent;border-bottom-color:#a855f7;border-left-color:#f97316;border-radius:50%;animation:spin 1.8s linear infinite reverse}
+.hl-r3{position:absolute;inset:20px;border:2px solid transparent;border-top-color:#10b981;border-radius:50%;animation:spin 4s linear infinite}
+.hl-core{position:absolute;inset:28px;background:var(--g1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font2);font-weight:900;font-size:0.85rem;box-shadow:0 0 24px rgba(99,102,241,0.6)}
+
+/* ════════════════════════════════════════════
+   NAVBAR
+════════════════════════════════════════════ */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:900;height:var(--nav-h);background:rgba(8,11,20,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:var(--transition)}
+[data-theme="light"] .navbar{background:rgba(240,242,248,0.9)}
+.nav-inner{width:100%;max-width:1440px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:12px}
+.nav-center{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;padding:0 8px}
+.nav-center::-webkit-scrollbar{display:none}
+.ni{padding:8px 13px;border-radius:9px;font-size:0.8rem;font-weight:600;color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.ni:hover,.ni.on{color:var(--text);background:var(--surface2)}
+.ni.on{color:#6366f1}
+.nav-end{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.lang-btn{padding:5px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:0.72rem;font-weight:700;cursor:pointer;transition:var(--transition)}
+.lang-btn.on{background:#6366f1;color:#fff;border-color:#6366f1}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:0.85rem;cursor:pointer;transition:var(--transition)}
+.icon-btn:hover{color:var(--text);background:var(--surface2)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;transition:var(--transition)}
+.user-pill:hover{border-color:var(--accent)}
+.user-ava{width:26px;height:26px;border-radius:50%;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:#fff;flex-shrink:0}
+.user-name{font-size:0.78rem;font-weight:600;color:var(--text);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ham{display:none;flex-direction:column;gap:5px;padding:8px;background:none;cursor:pointer;flex-shrink:0}
+.ham span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;transition:var(--transition)}
+.mob-nav{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);z-index:899;flex-direction:column;gap:2px;padding:12px 20px 20px;overflow-y:auto;max-height:calc(100vh - var(--nav-h))}
+.mob-nav.open{display:flex}
+.mob-ni{padding:11px 14px;border-radius:10px;font-size:0.88rem;font-weight:600;color:var(--text2);cursor:pointer}
+.mob-ni:hover{color:var(--text);background:var(--surface)}
+
+/* ════════════════════════════════════════════
+   PAGE SYSTEM
+════════════════════════════════════════════ */
+.page{display:none;padding-top:var(--nav-h);min-height:100vh;position:relative;z-index:1}
+.page.on{display:block}
+.page-enter{animation:pageIn 0.3s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.w{max-width:1440px;margin:0 auto;padding:0 24px}
+.sec{padding:72px 0}
+.sec-sm{padding:48px 0}
+.page-hero{padding:48px 0 36px;background:var(--surface);border-bottom:1px solid var(--border)}
+
+/* BACK BUTTON */
+.back-btn{display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text2);cursor:pointer;padding:7px 14px;border-radius:9px;border:1px solid var(--border);background:var(--surface);transition:var(--transition);margin-bottom:20px}
+.back-btn:hover{color:var(--text);border-color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   TYPOGRAPHY
+════════════════════════════════════════════ */
+.label{font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent);margin-bottom:8px}
+.h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;letter-spacing:-0.04em;line-height:1.08;margin-bottom:16px;font-family:var(--font2)}
+.h2{font-size:clamp(1.5rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:12px;font-family:var(--font2)}
+.h3{font-size:1.1rem;font-weight:800;letter-spacing:-0.02em;font-family:var(--font2)}
+.sub{color:var(--text2);font-size:0.95rem;line-height:1.75}
+.grad{background:linear-gradient(120deg,#6366f1 0%,#06b6d4 50%,#a855f7 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad2{background:linear-gradient(120deg,#f97316,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ════════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:11px;font-size:0.86rem;font-weight:700;cursor:pointer;transition:var(--transition);font-family:inherit;border:none;white-space:nowrap}
+.btn-g{background:var(--g1);color:#fff;box-shadow:0 4px 20px rgba(99,102,241,0.3)}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,0.4)}
+.btn-g2{background:var(--g2);color:#fff}
+.btn-g2:hover{transform:translateY(-2px);opacity:0.9}
+.btn-o{background:transparent;border:1.5px solid var(--border2);color:var(--text)}
+.btn-o:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:7px 15px;font-size:0.78rem;border-radius:9px}
+.btn-danger{background:rgba(244,63,94,0.15);color:#f43f5e;border:1px solid rgba(244,63,94,0.25)}
+.btn-danger:hover{background:rgba(244,63,94,0.25)}
+.btn-w{background:#fff;color:#16172b}
+.btn-w:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+
+/* ════════════════════════════════════════════
+   CARDS
+════════════════════════════════════════════ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(10px);transition:var(--transition);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.03),transparent 60%);pointer-events:none;z-index:0}
+.card>*{position:relative;z-index:1}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.25)}
+.card-glow:hover{box-shadow:var(--glow1),0 12px 40px rgba(0,0,0,0.25)}
+
+/* ════════════════════════════════════════════
+   AUTH PAGES
+════════════════════════════════════════════ */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1}
+.auth-card{width:100%;max-width:440px;padding:40px;border-radius:24px}
+.auth-logo{margin:0 auto 28px;width:72px;height:72px;position:relative}
+.alr1{position:absolute;inset:0;border:3px solid transparent;border-top-color:#6366f1;border-right-color:#06b6d4;border-radius:50%;animation:spin 2.5s linear infinite}
+.alr2{position:absolute;inset:8px;border:2px solid transparent;border-bottom-color:#a855f7;border-left-color:#f97316;border-radius:50%;animation:spin 1.8s linear infinite reverse}
+.alc{position:absolute;inset:18px;background:var(--g1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:0.65rem;font-family:var(--font2)}
+.auth-title{text-align:center;font-family:var(--font2);font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.auth-sub{text-align:center;color:var(--text2);font-size:0.85rem;margin-bottom:28px}
+.auth-tabs{display:flex;gap:0;background:var(--bg3);border-radius:11px;padding:4px;margin-bottom:28px}
+.auth-tab{flex:1;padding:9px;border-radius:8px;font-size:0.85rem;font-weight:700;cursor:pointer;text-align:center;color:var(--text2);transition:var(--transition)}
+.auth-tab.on{background:var(--accent);color:#fff}
+.fg{margin-bottom:18px}
+.fl{display:block;font-size:0.78rem;font-weight:700;color:var(--text2);margin-bottom:7px;letter-spacing:0.02em}
+.fi{width:100%;padding:12px 15px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:0.88rem;font-family:inherit;outline:none;transition:var(--transition)}
+.fi:focus{border-color:var(--accent);background:var(--bg3);box-shadow:0 0 0 3px rgba(99,102,241,0.15)}
+.auth-btn{width:100%;padding:13px;border-radius:11px;background:var(--g1);color:#fff;font-size:0.9rem;font-weight:800;cursor:pointer;margin-top:4px;transition:var(--transition);box-shadow:0 4px 20px rgba(99,102,241,0.3)}
+.auth-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,0.4)}
+.auth-switch{text-align:center;margin-top:18px;font-size:0.82rem;color:var(--text2)}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:700}
+.auth-switch span:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:0.78rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.err-msg{color:#f43f5e;font-size:0.8rem;margin-top:6px;display:none}
+.err-msg.show{display:block}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+.dash-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+.dash-sidebar{position:sticky;top:calc(var(--nav-h) + 24px)}
+.profile-card{padding:28px;text-align:center}
+.ava-big{width:72px;height:72px;border-radius:50%;background:var(--g1);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;font-family:var(--font2);border:3px solid var(--border2)}
+.profile-name{font-family:var(--font2);font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.profile-email{font-size:0.78rem;color:var(--text2);margin-bottom:16px}
+.profile-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.25);font-size:0.75rem;font-weight:700;color:var(--accent)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.stat-box{background:var(--bg3);border-radius:12px;padding:14px 10px;text-align:center;border:1px solid var(--border)}
+.stat-num{font-family:var(--font2);font-size:1.4rem;font-weight:900;color:var(--accent)}
+.stat-lbl{font-size:0.7rem;color:var(--text2);margin-top:2px;font-weight:600}
+.activity-list{margin-top:0}
+.act-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0}
+.act-info{flex:1}
+.act-title{font-size:0.83rem;font-weight:600;margin-bottom:2px}
+.act-time{font-size:0.72rem;color:var(--text3)}
+.dash-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ════════════════════════════════════════════
+   PROMPT CARDS
+════════════════════════════════════════════ */
+.prompts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{padding:22px;cursor:pointer}
+.pc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.pc-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pc-bads{display:flex;gap:5px;flex-wrap:wrap}
+.badge{padding:3px 8px;border-radius:5px;font-size:0.66rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em}
+.b-bg{background:rgba(16,185,129,0.12);color:#10b981}
+.b-pro{background:rgba(99,102,241,0.12);color:#6366f1}
+.b-adv{background:rgba(244,63,94,0.12);color:#f43f5e}
+.b-hot{background:rgba(249,115,22,0.12);color:#f97316}
+.pc-title{font-weight:800;font-size:0.92rem;margin-bottom:6px;font-family:var(--font2);line-height:1.3}
+.pc-desc{font-size:0.8rem;color:var(--text2);line-height:1.6;margin-bottom:13px}
+.pc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.tag{padding:3px 8px;border-radius:5px;background:var(--bg3);border:1px solid var(--border);font-size:0.7rem;font-weight:600;color:var(--text2)}
+.pc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hrt{width:30px;height:30px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);font-size:0.8rem;color:var(--text3)}
+.hrt.on{color:#f43f5e;background:rgba(244,63,94,0.1);border-color:rgba(244,63,94,0.25)}
+.cp-btn{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:0.75rem;font-weight:700;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.cp-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cp-btn.ok{background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);color:#10b981}
+
+/* ════════════════════════════════════════════
+   DETAIL PAGE
+════════════════════════════════════════════ */
+.detail-inner{max-width:800px;margin:0 auto;padding:32px 24px 80px}
+.detail-prompt-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;font-family:var(--mono);font-size:0.82rem;line-height:1.9;color:#c7d2fe;position:relative;margin-bottom:22px}
+.box-copy{position:absolute;top:12px;right:12px}
+.tips-card{padding:22px;margin-bottom:22px}
+.tip-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.tip-num{width:22px;height:22px;border-radius:6px;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:900;color:#fff;flex-shrink:0;margin-top:1px}
+.ex-img{width:100%;height:160px;border-radius:12px;background:linear-gradient(135deg,var(--bg3),var(--bg2));border:2px dashed var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text3);font-size:0.82rem}
+
+/* ════════════════════════════════════════════
+   FILTER BAR
+════════════════════════════════════════════ */
+.fbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;align-items:center}
+.fbar-search{display:flex;align-items:center;flex:1;min-width:220px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;overflow:hidden;transition:var(--transition)}
+.fbar-search:focus-within{border-color:var(--accent)}
+.fbar-search i{padding:0 12px;color:var(--text3);font-size:0.82rem}
+.fbar-search input{flex:1;padding:9px 0;border:none;outline:none;font-size:0.85rem;font-family:inherit;background:transparent;color:var(--text)}
+.fsel{padding:9px 13px;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit;outline:none}
+.fchip{padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:0.78rem;font-weight:700;color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.fchip:hover,.fchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   PHOTO / VIDEO CARDS
+════════════════════════════════════════════ */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pv-card{border-radius:14px;overflow:hidden;cursor:pointer}
+.pv-thumb{height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:2.4rem;position:relative}
+.pv-play{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.9rem}
+.pv-body{padding:14px}
+.pv-title{font-weight:800;font-size:0.86rem;margin-bottom:4px;font-family:var(--font2)}
+.pv-sub{font-size:0.76rem;color:var(--text2);margin-bottom:10px}
+.sub-tabs{display:flex;gap:8px;margin-bottom:24px}
+.st{padding:9px 20px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);font-size:0.83rem;font-weight:700;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.st.on{background:var(--g1);color:#fff;border-color:transparent}
+
+/* ════════════════════════════════════════════
+   TRENDING
+════════════════════════════════════════════ */
+.trending-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.trending-strip::-webkit-scrollbar{display:none}
+.tr-card{flex-shrink:0;width:240px;padding:17px;border-radius:14px;cursor:pointer;transition:var(--transition)}
+.tr-card:hover{transform:translateY(-2px)}
+.tr-rank{font-size:0.68rem;font-weight:900;color:var(--accent3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px}
+.tr-title{font-weight:800;font-size:0.85rem;margin-bottom:4px;font-family:var(--font2)}
+.tr-meta{font-size:0.73rem;color:var(--text3)}
+
+/* ════════════════════════════════════════════
+   COMMUNITY PAGE
+════════════════════════════════════════════ */
+.community-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.submit-form-card{padding:28px;border-radius:20px;position:sticky;top:calc(var(--nav-h) + 24px)}
+.ft{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;min-height:110px;line-height:1.6;transition:var(--transition)}
+.ft:focus{border-color:var(--accent);background:var(--bg3)}
+.comm-card{padding:20px;margin-bottom:14px}
+.cc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cc-ava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:800;color:#fff;font-family:var(--font2);flex-shrink:0}
+.cc-name{font-weight:700;font-size:0.85rem;font-family:var(--font2)}
+.cc-time{font-size:0.72rem;color:var(--text3)}
+.cc-prompt{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:var(--mono);font-size:0.78rem;color:#c7d2fe;line-height:1.7;margin-bottom:12px}
+.cc-foot{display:flex;justify-content:space-between;align-items:center}
+
+/* ════════════════════════════════════════════
+   GAMES
+════════════════════════════════════════════ */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.game-card{padding:26px;text-align:center;cursor:pointer;transition:var(--transition)}
+.game-card:hover{transform:translateY(-5px);border-color:var(--accent)}
+.game-icon-box{width:68px;height:68px;border-radius:18px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.game-ttl{font-family:var(--font2);font-weight:800;font-size:1.05rem;margin-bottom:7px}
+.game-desc{font-size:0.8rem;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.pts-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;background:rgba(249,115,22,0.12);color:#f97316;font-size:0.72rem;font-weight:800}
+.pts-board{margin-top:48px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;transition:var(--transition)}
+.lb-rank{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:900}
+.lb-ava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.lb-name{flex:1;font-weight:700;font-size:0.86rem;font-family:var(--font2)}
+.lb-pts{font-family:var(--mono);font-weight:700;font-size:0.84rem;color:var(--accent6)}
+.badge-lv{padding:3px 9px;border-radius:5px;font-size:0.67rem;font-weight:800;background:rgba(249,115,22,0.12);color:#f97316}
+
+/* ════════════════════════════════════════════
+   SNAKE GAME
+════════════════════════════════════════════ */
+.snake-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 24px}
+#snakeCanvas{border:2px solid var(--border2);border-radius:14px;background:#060912;box-shadow:0 0 40px rgba(99,102,241,0.2);display:block}
+.game-hud{display:flex;gap:20px;align-items:center;font-weight:700;font-family:var(--mono)}
+.g-score{font-size:1.1rem;color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   TIC TAC TOE
+════════════════════════════════════════════ */
+.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:20px auto}
+.ttt-cell{aspect-ratio:1;background:var(--surface2);border:2px solid var(--border2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;cursor:pointer;transition:var(--transition);font-weight:900}
+.ttt-cell:hover:not(.taken){background:var(--surface3)}
+.ttt-cell.x{color:#6366f1}.ttt-cell.o{color:#f97316}
+.ttt-cell.win-cell{background:rgba(16,185,129,0.15);border-color:#10b981}
+.ttt-status{text-align:center;font-family:var(--font2);font-size:1rem;font-weight:700;margin:12px 0;color:var(--text2)}
+
+/* ════════════════════════════════════════════
+   QUIZ
+════════════════════════════════════════════ */
+.qz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.qz-cat{padding:22px;text-align:center;cursor:pointer;border-radius:14px;transition:var(--transition)}
+.qz-cat:hover{transform:translateY(-3px)}
+.qz-cat-icon{font-size:2rem;margin-bottom:10px}
+.qz-cat-name{font-family:var(--font2);font-weight:800;font-size:0.88rem;margin-bottom:3px}
+.qz-cat-cnt{font-size:0.74rem;color:var(--text3)}
+.quiz-area{max-width:640px;margin:0 auto;padding:0 24px 60px}
+.q-prog{height:5px;background:var(--surface2);border-radius:99px;margin-bottom:22px;overflow:hidden}
+.q-prog-fill{height:100%;background:var(--g1);border-radius:99px;transition:width 0.4s ease}
+.q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.q-q{font-family:var(--font2);font-size:1.1rem;font-weight:800;line-height:1.45;margin-bottom:22px}
+.q-opts{display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
+.q-opt{padding:13px 17px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-size:0.88rem;font-weight:500;transition:var(--transition);text-align:left;color:var(--text)}
+.q-opt:hover{border-color:var(--accent);color:var(--text)}
+.q-opt.right{background:rgba(16,185,129,0.12);border-color:#10b981;color:#10b981;font-weight:700}
+.q-opt.wrong{background:rgba(244,63,94,0.1);border-color:#f43f5e;color:#f43f5e}
+.q-opt.off{pointer-events:none}
+.q-res{text-align:center;padding:40px 20px}
+.q-res-score{font-family:var(--font2);font-size:4rem;font-weight:900;margin-bottom:6px}
+
+/* ════════════════════════════════════════════
+   BLOG
+════════════════════════════════════════════ */
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.blog-card{overflow:hidden;cursor:pointer}
+.blog-thumb{height:150px;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.blog-body{padding:18px}
+.blog-ttl{font-family:var(--font2);font-weight:800;font-size:0.9rem;line-height:1.35;margin-bottom:6px}
+.blog-ex{font-size:0.8rem;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.blog-meta{font-size:0.72rem;color:var(--text3);display:flex;gap:10px}
+
+/* ════════════════════════════════════════════
+   CHATBOT
+════════════════════════════════════════════ */
+.chat-fab{position:fixed;bottom:24px;right:24px;z-index:800;width:56px;height:56px;border-radius:50%;background:var(--g1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;box-shadow:0 8px 32px rgba(99,102,241,0.4);transition:var(--transition);animation:chatPulse 3s ease-in-out infinite}
+@keyframes chatPulse{0%,100%{box-shadow:0 8px 32px rgba(99,102,241,0.4)}50%{box-shadow:0 8px 48px rgba(99,102,241,0.7)}}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-window{position:fixed;bottom:90px;right:24px;z-index:800;width:340px;max-height:480px;border-radius:20px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 20px 60px rgba(0,0,0,0.4);display:none;flex-direction:column;overflow:hidden;transition:var(--transition)}
+.chat-window.open{display:flex;animation:chatOpen 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes chatOpen{from{transform:scale(0.85);opacity:0;transform-origin:bottom right}to{transform:scale(1);opacity:1}}
+.chat-header{padding:14px 16px;background:var(--g1);display:flex;align-items:center;gap:10px}
+.chat-logo{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:900;color:#fff;font-family:var(--font2)}
+.chat-hname{font-weight:800;font-size:0.88rem;color:#fff;flex:1}
+.chat-hclose{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,0.15);border:none;cursor:pointer;color:#fff;font-size:0.8rem;display:flex;align-items:center;justify-content:center}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.msg{max-width:85%;padding:10px 13px;border-radius:12px;font-size:0.8rem;line-height:1.55}
+.msg-bot{background:var(--surface2);color:var(--text);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.msg-user{background:var(--g1);color:#fff;align-self:flex-end;border-radius:12px 4px 12px 12px}
+.chat-input-row{padding:10px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-inp{flex:1;padding:8px 12px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:0.82rem;font-family:inherit;outline:none}
+.chat-inp:focus{border-color:var(--accent)}
+.chat-send{width:34px;height:34px;border-radius:9px;background:var(--g1);border:none;cursor:pointer;color:#fff;font-size:0.85rem;display:flex;align-items:center;justify-content:center}
+.quick-btns{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.qb{padding:5px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:0.72rem;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.qb:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(40px);z-index:9999;background:var(--bg2);border:1px solid var(--border2);padding:11px 20px;border-radius:11px;font-size:0.84rem;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,0.4);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast i{color:var(--accent4)}
+
+/* REWARD POPUP */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:9000;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.reward-box{background:var(--bg2);border:1px solid var(--border2);border-radius:24px;padding:36px;max-width:400px;width:90%;text-align:center;animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes popIn{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+.rw-icon{font-size:3.5rem;margin-bottom:14px}
+.rw-title{font-family:var(--font2);font-size:1.4rem;font-weight:900;margin-bottom:6px}
+.rw-sub{color:var(--text2);font-size:0.85rem;margin-bottom:20px}
+.rw-prompt{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:14px;font-family:var(--mono);font-size:0.76rem;color:#c7d2fe;text-align:left;line-height:1.7;margin-bottom:20px}
+.modal-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:0.85rem;color:var(--text2);display:flex;align-items:center;justify-content:center}
+
+/* BACK TO TOP */
+.btt{position:fixed;bottom:90px;left:24px;z-index:799;width:40px;height:40px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:0.85rem;color:var(--text);cursor:pointer;transition:var(--transition);opacity:0;pointer-events:none}
+.btt.show{opacity:1;pointer-events:all}
+.btt:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════ */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:52px 0 28px;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:36px}
+.fd{font-size:0.8rem;color:var(--text2);line-height:1.7;margin:12px 0 18px}
+.ft-socials{display:flex;gap:8px}
+.soc{width:34px;height:34px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:var(--transition);font-size:0.82rem}
+.soc:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ft-col-ttl{font-size:0.7rem;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:14px}
+.ft-links{display:flex;flex-direction:column;gap:9px}
+.ft-link{font-size:0.83rem;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.ft-link:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.78rem;color:var(--text3)}
+
+/* HOME HERO */
+.hero-sec{padding:90px 0 60px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:99px;border:1px solid rgba(99,102,241,0.3);background:rgba(99,102,241,0.07);font-size:0.76rem;font-weight:700;color:var(--accent);margin-bottom:20px}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pdot 2s infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.6)}}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:30px 0 52px}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:680px;margin:0 auto}
+.hs{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 12px;text-align:center;backdrop-filter:blur(8px)}
+.hs-n{font-family:var(--font2);font-size:1.7rem;font-weight:900;letter-spacing:-0.04em}
+.hs-l{font-size:0.74rem;color:var(--text2);font-weight:600;margin-top:2px}
+.sh-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.hero-search{display:flex;align-items:center;max-width:520px;margin:0 auto 8px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:13px;overflow:hidden;transition:var(--transition)}
+.hero-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(99,102,241,0.12)}
+.hero-search i{padding:0 15px;color:var(--text3);font-size:0.88rem}
+.hero-search input{flex:1;padding:13px 0;border:none;outline:none;font-size:0.88rem;font-family:inherit;background:transparent;color:var(--text)}
+.hero-search input::placeholder{color:var(--text3)}
+.hs-btn{padding:9px 18px;margin:4px;background:var(--g1);color:#fff;border-radius:9px;font-size:0.8rem;font-weight:700;cursor:pointer;transition:var(--transition)}
+.hs-btn:hover{opacity:0.9}
+
+/* ════════════════════════════════════════════
+   CONTACT
+════════════════════════════════════════════ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;max-width:900px;margin:0 auto}
+.contact-info-box{padding:28px;border-radius:20px}
+.email-chip{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:var(--bg3);border:1px solid var(--border2);margin-bottom:22px}
+.email-chip i{color:var(--accent3);font-size:1.1rem}
+.contact-form-box{padding:28px;border-radius:20px}
+.ft-area{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;min-height:110px;line-height:1.6;transition:var(--transition)}
+.ft-area:focus{border-color:var(--accent)}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════ */
+@media(max-width:1100px){.dash-grid{grid-template-columns:1fr}.dash-sidebar{position:static}.dash-main-grid{grid-template-columns:1fr}.community-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:768px){.nav-center{display:none}.ham{display:flex}.hero-sec{padding:60px 0 40px}.home-stats{grid-template-columns:repeat(2,1fr)}.prompts-grid{grid-template-columns:1fr}.games-grid{grid-template-columns:1fr 1fr}.qz-cats{grid-template-columns:repeat(3,1fr)}.footer-grid{grid-template-columns:1fr}.sh-row{flex-direction:column;align-items:flex-start}.fbar{flex-direction:column;align-items:stretch}.chat-window{width:calc(100vw - 32px);right:16px}.sub-tabs{flex-wrap:wrap}}
+@media(max-width:480px){.home-stats{grid-template-columns:repeat(2,1fr)}.games-grid{grid-template-columns:1fr}.qz-cats{grid-template-columns:repeat(2,1fr)}.blog-grid{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}.auth-card{padding:28px 20px}.reward-box{padding:28px 20px}}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loadScreen">
+  <div class="load-logo"><div class="ll-ring"></div><div class="ll-ring2"></div><div class="ll-core">JAGA</div></div>
+  <div class="load-txt">JAGA AI Prompt Library</div>
+  <div class="load-bar"><div class="load-fill"></div></div>
+</div>
+
+<!-- ANIMATED BG -->
+<div class="bg-layer"><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="grid-bg"></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Done!</span></div>
+<!-- BACK TO TOP -->
+<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+<!-- REWARD POPUP -->
+<div class="overlay" id="rewardOverlay">
+  <div class="reward-box" style="position:relative">
+    <div class="modal-x" onclick="closeReward()"><i class="fas fa-times"></i></div>
+    <div class="rw-icon">🎉</div>
+    <div class="rw-title">Prompt Unlocked!</div>
+    <div class="rw-sub">Congratulations! You earned this exclusive prompt:</div>
+    <div class="rw-prompt" id="rwPromptText">Loading reward...</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-g btn-sm" onclick="copyReward()"><i class="fas fa-copy"></i> Copy</button>
+      <button class="btn btn-o btn-sm" onclick="closeReward()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════
+     CHATBOT
+══════════════════ -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+  <i class="fas fa-robot"></i>
+</button>
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-logo">AI</div>
+    <div class="chat-hname">JAGA Assistant</div>
+    <button class="chat-hclose" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="quick-btns" id="quickBtns">
+    <div class="qb" onclick="qbClick('What prompts are available?')">📚 Prompts</div>
+    <div class="qb" onclick="qbClick('How do games work?')">🎮 Games</div>
+    <div class="qb" onclick="qbClick('How to copy a prompt?')">📋 Copy</div>
+    <div class="qb" onclick="qbClick('How to earn points?')">⭐ Points</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-inp" id="chatInp" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- ══════════════════
+     NAVBAR
+══════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="logo" onclick="goHome()">
+      <div class="logo-ring-wrap"><div class="logo-r1"></div><div class="logo-r2"></div><div class="logo-core"></div></div>
+      <div class="logo-text-span"><span class="lt-j">J</span><span class="lt-a1">A</span><span class="lt-g">G</span><span class="lt-a2">A</span><span class="lt-ai"> AI</span></div>
+    </div>
+    <div class="nav-center" id="navLinks"></div>
+    <div class="nav-end">
+      <button class="lang-btn on" id="lEN" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="lHI" onclick="setLang('hi')">हि</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme"><i class="fas fa-moon" id="themeIco"></i></button>
+      <div id="userPill" style="display:none" class="user-pill" onclick="showPage('dashboard')">
+        <div class="user-ava" id="userAvaSmall">U</div>
+        <div class="user-name" id="userNameSmall">User</div>
+      </div>
+      <button class="btn btn-g btn-sm" id="loginBtn" onclick="showPage('auth')" style="font-size:0.76rem;padding:7px 14px">Sign In</button>
+      <button class="ham" onclick="toggleMob()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mob-nav" id="mobNav" id="mobNav"></div>
+
+<!-- ══════════════════════════════════════
+     AUTH PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-auth">
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <div class="auth-logo"><div class="alr1"></div><div class="alr2"></div><div class="alc">JAGA</div></div>
+      <div class="auth-title" data-en="Welcome to JAGA AI" data-hi="JAGA AI में आपका स्वागत है">Welcome to JAGA AI</div>
+      <div class="auth-sub" data-en="The premium AI prompt library" data-hi="प्रीमियम AI प्रॉम्प्ट लाइब्रेरी">The premium AI prompt library</div>
+      <div class="auth-tabs">
+        <div class="auth-tab on" id="tabLogin" onclick="switchAuthTab('login')" data-en="Login" data-hi="लॉगिन">Login</div>
+        <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')" data-en="Sign Up" data-hi="साइन अप">Sign Up</div>
+      </div>
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="fg"><label class="fl" data-en="Email or Username" data-hi="ईमेल या यूज़रनेम">Email or Username</label><input class="fi" id="lEmail" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label class="fl" data-en="Password" data-hi="पासवर्ड">Password</label><input class="fi" id="lPass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="err-msg" id="lErr" data-en="Invalid credentials. Try demo@jagai.ai / demo123" data-hi="गलत जानकारी। demo@jagai.ai / demo123 आज़माएं">Invalid credentials. Try demo@jagai.ai / demo123</div>
+        <button class="auth-btn" onclick="doLogin()" data-en="Login to JAGA AI" data-hi="JAGA AI में लॉगिन करें">Login to JAGA AI</button>
+        <div class="auth-switch" data-en="No account? <span onclick=\"switchAuthTab('signup')\">Create one →</span>" data-hi="खाता नहीं है? <span onclick=\"switchAuthTab('signup')\">बनाएं →</span>">No account? <span onclick="switchAuthTab('signup')">Create one →</span></div>
+      </div>
+      <!-- SIGNUP FORM -->
+      <div id="signupForm" style="display:none">
+        <div class="fg"><label class="fl" data-en="Full Name" data-hi="पूरा नाम">Full Name</label><input class="fi" id="sName" type="text" placeholder="Your name"></div>
+        <div class="fg"><label class="fl" data-en="Email" data-hi="ईमेल">Email</label><input class="fi" id="sEmail" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label class="fl" data-en="Password" data-hi="पासवर्ड">Password</label><input class="fi" id="sPass" type="password" placeholder="Create password"></div>
+        <div class="err-msg" id="sErr">Please fill all fields.</div>
+        <button class="auth-btn" onclick="doSignup()" data-en="Create Account" data-hi="अकाउंट बनाएं">Create Account</button>
+        <div class="auth-switch" data-en="Already have an account? <span onclick=\"switchAuthTab('login')\">Login →</span>" data-hi="पहले से खाता है? <span onclick=\"switchAuthTab('login')\">लॉगिन करें →</span>">Already have an account? <span onclick="switchAuthTab('login')">Login →</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-home">
+  <section class="hero-sec">
+    <div class="w">
+      <div class="hero-logo"><div class="hl-r1"></div><div class="hl-r2"></div><div class="hl-r3"></div><div class="hl-core">AI</div></div>
+      <div style="height:28px"></div>
+      <div class="hero-badge"><span class="pulse-dot"></span><span data-en="1000+ Premium AI Prompts" data-hi="1000+ प्रीमियम AI प्रॉम्प्ट्स">1000+ Premium AI Prompts</span></div>
+      <h1 class="h1"><span class="grad" data-en="Powerful AI Prompts" data-hi="शक्तिशाली AI प्रॉम्प्ट्स">Powerful AI Prompts</span><br><span data-en="for Creators & Innovators" data-hi="क्रिएटर्स और इनोवेटर्स के लिए">for Creators & Innovators</span></h1>
+      <p class="sub" style="max-width:520px;margin:0 auto" data-en="JAGA AI is your ultimate AI prompt library — curated, categorized, and ready to supercharge your creativity instantly." data-hi="JAGA AI आपकी अल्टीमेट AI प्रॉम्प्ट लाइब्रेरी है — क्यूरेटेड, कैटेगराइज़्ड और आपकी क्रिएटिविटी बढ़ाने के लिए तैयार।">JAGA AI is your ultimate AI prompt library — curated, categorized, and ready to supercharge your creativity instantly.</p>
+      <div class="hero-search" style="margin-top:24px">
+        <i class="fas fa-search"></i>
+        <input type="text" id="heroQ" data-en-ph="Search prompts, categories, styles..." data-hi-ph="प्रॉम्प्ट्स खोजें..." placeholder="Search prompts..." onkeydown="if(event.key==='Enter')heroSearch()">
+        <div class="hs-btn" onclick="heroSearch()" data-en="Search" data-hi="खोजें">Search</div>
+      </div>
+      <div class="hero-btns">
+        <button class="btn btn-g" onclick="showPage('library')"><i class="fas fa-bolt"></i> <span data-en="Explore Prompts" data-hi="प्रॉम्प्ट एक्सप्लोर करें">Explore Prompts</span></button>
+        <button class="btn btn-o" onclick="showPage('games')"><i class="fas fa-gamepad"></i> <span data-en="Play & Earn" data-hi="खेलें और कमाएं">Play & Earn</span></button>
+        <button class="btn btn-g2 btn-sm" onclick="showPage('community')"><i class="fas fa-share-alt"></i> <span data-en="Community" data-hi="कम्युनिटी">Community</span></button>
+      </div>
+      <div class="home-stats">
+        <div class="hs"><div class="hs-n grad">1K+</div><div class="hs-l" data-en="AI Prompts" data-hi="AI प्रॉम्प्ट्स">AI Prompts</div></div>
+        <div class="hs"><div class="hs-n" style="color:var(--accent2)">12+</div><div class="hs-l" data-en="Categories" data-hi="केटेगरी">Categories</div></div>
+        <div class="hs"><div class="hs-n" style="color:var(--accent4)">50K+</div><div class="hs-l" data-en="Users" data-hi="यूज़र्स">Users</div></div>
+        <div class="hs"><div class="hs-n" style="color:var(--accent3)">Free</div><div class="hs-l" data-en="Forever" data-hi="हमेशा">Forever</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec-sm">
+    <div class="w">
+      <div class="sh-row"><div><div class="label" data-en="Hot Right Now" data-hi="अभी ट्रेंडिंग">Hot Right Now</div><h2 class="h2" data-en="🔥 Trending Prompts" data-hi="🔥 ट्रेंडिंग प्रॉम्प्ट्स">🔥 Trending Prompts</h2></div><button class="btn btn-o btn-sm" onclick="showPage('trending')" data-en="View All →" data-hi="सब देखें →">View All →</button></div>
+      <div class="trending-strip" id="homeTrending"></div>
+    </div>
+  </section>
+  <section class="sec-sm" style="padding-top:0">
+    <div class="w">
+      <div class="sh-row"><div><div class="label" data-en="Featured" data-hi="फीचर्ड">Featured</div><h2 class="h2" data-en="Popular Prompts" data-hi="लोकप्रिय प्रॉम्प्ट्स">Popular Prompts</h2></div><button class="btn btn-o btn-sm" onclick="showPage('library')" data-en="Browse All →" data-hi="सब देखें →">Browse All →</button></div>
+      <div class="prompts-grid" id="homeGrid"></div>
+    </div>
+  </section>
+  <section class="sec-sm" style="padding-top:0">
+    <div class="w">
+      <div class="sh-row"><div><div class="label" data-en="Games & Rewards" data-hi="गेम्स & रिवॉर्ड्स">Games & Rewards</div><h2 class="h2" data-en="🎮 Play & Unlock Prompts" data-hi="🎮 खेलें और अनलॉक करें">🎮 Play & Unlock Prompts</h2></div><button class="btn btn-o btn-sm" onclick="showPage('games')" data-en="Play Now →" data-hi="अभी खेलें →">Play Now →</button></div>
+      <div class="games-grid" id="homeGamesPreview"></div>
+    </div>
+  </section>
+</div>
+
+<!-- LIBRARY -->
+<div class="page" id="page-library">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> <span data-en="Back" data-hi="वापस">Back</span></div><div class="label" data-en="Prompt Library" data-hi="प्रॉम्प्ट लाइब्रेरी">Prompt Library</div><h1 class="h2" data-en="All Prompts" data-hi="सभी प्रॉम्प्ट्स">All Prompts</h1><p class="sub" data-en="1000+ prompts across every category." data-hi="हर केटेगरी में 1000+ प्रॉम्प्ट्स।">1000+ prompts across every category.</p></div></div>
+  <div class="sec-sm"><div class="w">
+    <div class="fbar">
+      <div class="fbar-search"><i class="fas fa-search"></i><input type="text" id="libQ" placeholder="Search..." oninput="renderLib()"></div>
+      <select class="fsel" id="libCat" onchange="renderLib()"><option value="">All Categories</option><option value="image">Image</option><option value="chatgpt">ChatGPT</option><option value="coding">Coding</option><option value="marketing">Marketing</option><option value="study">Study</option><option value="video">Video</option><option value="music">Music</option></select>
+      <select class="fsel" id="libDiff" onchange="renderLib()"><option value="">All Levels</option><option value="Beginner">Beginner</option><option value="Pro">Pro</option><option value="Advanced">Advanced</option></select>
+      <div class="fchip on" onclick="libFavMode(this,false)" data-en="All" data-hi="सब">All</div>
+      <div class="fchip" onclick="libFavMode(this,true)" data-en="❤️ Saved" data-hi="❤️ सेव्ड">❤️ Saved</div>
+    </div>
+    <div class="prompts-grid" id="libGrid"></div>
+    <div id="libEmpty" style="display:none;text-align:center;padding:60px;color:var(--text3)"><div style="font-size:3rem;margin-bottom:10px">🔍</div><div style="font-family:var(--font2);font-weight:800" data-en="No prompts found" data-hi="कोई प्रॉम्प्ट नहीं">No prompts found</div></div>
+  </div></div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div class="page" id="page-detail">
+  <div class="sec-sm"><div class="detail-inner" id="detailInner"></div></div>
+</div>
+
+<!-- PHOTO PROMPTS -->
+<div class="page" id="page-photo">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="showPage('library')"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Photo Prompts</div><h1 class="h2">🖼 Photo Prompts</h1><p class="sub">Stunning AI image prompts.</p></div></div>
+  <div class="sec-sm"><div class="w"><div class="sub-tabs"><div class="st on" onclick="setPhotoTab('men',this)">👨 Men</div><div class="st" onclick="setPhotoTab('women',this)">👩 Women</div></div><div class="photo-grid" id="photoGrid"></div></div></div>
+</div>
+
+<!-- VIDEO PROMPTS -->
+<div class="page" id="page-video">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="showPage('library')"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Video Prompts</div><h1 class="h2">🎬 Video Prompts</h1><p class="sub">Cinematic video generation prompts.</p></div></div>
+  <div class="sec-sm"><div class="w"><div class="sub-tabs"><div class="st on" onclick="setVideoTab('men',this)">👨 Men</div><div class="st" onclick="setVideoTab('women',this)">👩 Women</div></div><div class="photo-grid" id="videoGrid"></div></div></div>
+</div>
+
+<!-- TRENDING -->
+<div class="page" id="page-trending">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Trending</div><h1 class="h2">🔥 Trending Now</h1><p class="sub">Top prompts this week.</p></div></div>
+  <div class="sec-sm"><div class="w"><div class="prompts-grid" id="trendingGrid"></div></div></div>
+</div>
+
+<!-- COMMUNITY PAGE -->
+<div class="page" id="page-community">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Community</div><h1 class="h2">📤 Share Your Prompts</h1><p class="sub">Submit prompts and discover community creations.</p></div></div>
+  <div class="sec-sm"><div class="w">
+    <div class="community-grid">
+      <div>
+        <div class="sh-row"><h3 class="h3" data-en="Community Prompts" data-hi="कम्युनिटी प्रॉम्प्ट्स">Community Prompts</h3><span class="badge b-bg" id="commCount">0 prompts</span></div>
+        <div id="communityList"></div>
+      </div>
+      <div class="card submit-form-card">
+        <h3 class="h3" style="margin-bottom:18px" data-en="Submit a Prompt" data-hi="प्रॉम्प्ट सबमिट करें">Submit a Prompt</h3>
+        <div class="fg"><label class="fl" data-en="Prompt Title" data-hi="प्रॉम्प्ट टाइटल">Prompt Title</label><input class="fi" id="commTitle" placeholder="Give your prompt a title"></div>
+        <div class="fg"><label class="fl" data-en="Category" data-hi="केटेगरी">Category</label>
+          <select class="fi" id="commCat"><option>Image Generation</option><option>ChatGPT</option><option>Coding</option><option>Marketing</option><option>Video</option><option>Study</option><option>Other</option></select></div>
+        <div class="fg"><label class="fl" data-en="Your Prompt" data-hi="आपका प्रॉम्प्ट">Your Prompt</label><textarea class="ft" id="commPrompt" placeholder="Write your full prompt here..."></textarea></div>
+        <button class="btn btn-g" style="width:100%;justify-content:center" onclick="submitCommunityPrompt()" data-en="🚀 Submit Prompt" data-hi="🚀 प्रॉम्प्ट सबमिट करें">🚀 Submit Prompt</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="sec-sm"><div class="w">
+    <div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> <span data-en="Back to Home" data-hi="होम पर वापस">Back to Home</span></div>
+    <div class="sh-row"><div><div class="label" data-en="My Account" data-hi="मेरा अकाउंट">My Account</div><h2 class="h2" data-en="Dashboard" data-hi="डैशबोर्ड">Dashboard</h2></div><button class="btn btn-danger btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span data-en="Logout" data-hi="लॉगआउट">Logout</span></button></div>
+    <div class="dash-grid">
+      <div class="dash-sidebar">
+        <div class="card profile-card">
+          <div class="ava-big" id="dashAvaBig">U</div>
+          <div class="profile-name" id="dashName">User</div>
+          <div class="profile-email" id="dashEmail">user@email.com</div>
+          <div class="profile-badge" id="dashBadge">⭐ Newcomer</div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-num" id="dPts">0</div><div class="stat-lbl" data-en="Points" data-hi="पॉइंट्स">Points</div></div>
+            <div class="stat-box"><div class="stat-num" id="dGames">0</div><div class="stat-lbl" data-en="Games" data-hi="गेम्स">Games</div></div>
+            <div class="stat-box"><div class="stat-num" id="dQuiz">0</div><div class="stat-lbl" data-en="Quizzes" data-hi="क्विज़">Quizzes</div></div>
+            <div class="stat-box"><div class="stat-num" id="dUnlocked">0</div><div class="stat-lbl" data-en="Unlocked" data-hi="अनलॉक">Unlocked</div></div>
+          </div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+            <div class="label" style="margin-bottom:10px" data-en="Saved Prompts" data-hi="सेव्ड प्रॉम्प्ट्स">Saved Prompts</div>
+            <div style="font-size:0.82rem;color:var(--text2)" id="dashFavsCount">0 favorites</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dash-main-grid">
+          <div class="card" style="padding:22px">
+            <div class="label" data-en="Progress" data-hi="प्रोग्रेस">Progress</div>
+            <h3 class="h3" style="margin-bottom:14px" data-en="Your Stats" data-hi="आपके आँकड़े">Your Stats</h3>
+            <div id="dashProgressBars"></div>
+          </div>
+          <div class="card" style="padding:22px">
+            <div class="label" data-en="Recent Activity" data-hi="हाल की गतिविधि">Recent Activity</div>
+            <h3 class="h3" style="margin-bottom:14px" data-en="Activity Feed" data-hi="एक्टिविटी फीड">Activity Feed</h3>
+            <div class="activity-list" id="activityFeed"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:22px;margin-top:16px">
+          <div class="sh-row" style="margin-bottom:16px"><h3 class="h3" data-en="Saved Prompts" data-hi="सेव्ड प्रॉम्प्ट्स">Saved Prompts</h3></div>
+          <div class="prompts-grid" id="dashSavedGrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+          <div id="dashNoFavs" style="text-align:center;padding:30px;color:var(--text3);font-size:0.85rem;display:none" data-en="No saved prompts yet. Heart a prompt to save it!" data-hi="अभी कोई सेव्ड प्रॉम्प्ट नहीं। ❤️ दबाकर सेव करें!">No saved prompts yet. Heart a prompt to save it!</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- GAMES PAGE -->
+<div class="page" id="page-games">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Games & Rewards</div><h1 class="h2">🎮 Play & Earn Prompts</h1><p class="sub">Win games to unlock exclusive AI prompts and earn points!</p></div></div>
+  <div class="sec-sm"><div class="w">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:36px" id="gamesStatRow"></div>
+    <div class="sh-row"><div><div class="label">CHOOSE A GAME</div><h2 class="h2" data-en="Mini Games" data-hi="मिनी गेम्स">Mini Games</h2></div></div>
+    <div class="games-grid" id="mainGamesGrid"></div>
+    <div class="pts-board">
+      <div class="sh-row"><div><div class="label">LEADERBOARD</div><h2 class="h2">🏆 Top Players</h2></div></div>
+      <div id="lbContainer"></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- SNAKE GAME PAGE -->
+<div class="page" id="page-snake">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="showPage('games')"><i class="fas fa-arrow-left"></i> Back to Games</div><div class="label">Mini Game</div><h1 class="h2">🐍 Snake & Apple</h1><p class="sub">Eat apples, grow your snake, earn points!</p></div></div>
+  <div class="snake-wrap">
+    <div class="game-hud"><div class="g-score">Score: <span id="sScore">0</span></div><div class="g-score" style="color:var(--accent3)">Best: <span id="sBest">0</span></div><div style="font-size:0.8rem;color:var(--text2)" id="sStatus">Press SPACE or tap Start</div></div>
+    <canvas id="snakeCanvas" width="360" height="360"></canvas>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-g" onclick="startSnake()"><i class="fas fa-play"></i> Start / Restart</button>
+      <button class="btn btn-o" onclick="showPage('games')"><i class="fas fa-arrow-left"></i> Back</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-width:180px;margin-top:10px">
+      <div></div><button class="btn btn-o btn-sm" onclick="sDir='UP'" style="padding:8px">▲</button><div></div>
+      <button class="btn btn-o btn-sm" onclick="sDir='LEFT'" style="padding:8px">◀</button>
+      <button class="btn btn-o btn-sm" onclick="sDir='DOWN'" style="padding:8px">▼</button>
+      <button class="btn btn-o btn-sm" onclick="sDir='RIGHT'" style="padding:8px">▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIC TAC TOE PAGE -->
+<div class="page" id="page-tictactoe">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="showPage('games')"><i class="fas fa-arrow-left"></i> Back to Games</div><div class="label">Mini Game</div><h1 class="h2">❌⭕ Tic-Tac-Toe</h1><p class="sub">Beat the AI to unlock a reward prompt!</p></div></div>
+  <div class="sec-sm"><div class="w" style="max-width:500px;margin:0 auto;text-align:center">
+    <div class="ttt-status" id="tttStatus">Your turn! Click a cell.</div>
+    <div class="ttt-board" id="tttBoard"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
+      <button class="btn btn-g btn-sm" onclick="resetTTT()"><i class="fas fa-redo"></i> New Game</button>
+      <div class="game-hud"><span style="font-family:var(--mono);color:var(--accent)">Wins: <span id="tttWins">0</span></span></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="page" id="page-quiz">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="showPage('games')"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Quiz Module</div><h1 class="h2">🧠 Quiz Challenge</h1><p class="sub">Answer correctly to earn points!</p></div></div>
+  <div class="sec-sm"><div class="w">
+    <div id="qCatView">
+      <div class="qz-cats" id="quizCatGrid"></div>
+    </div>
+    <div id="qPlayView" style="display:none">
+      <div class="quiz-area">
+        <div class="q-head"><button class="btn btn-o btn-sm" onclick="quitQuiz()"><i class="fas fa-times"></i> Quit</button><div style="font-weight:700;color:var(--text2);font-size:0.85rem">Q<span id="qNum">1</span>/10</div><div style="font-family:var(--mono);color:var(--accent)">⭐<span id="qSc">0</span></div></div>
+        <div class="q-prog"><div class="q-prog-fill" id="qPFill" style="width:0%"></div></div>
+        <div class="q-q" id="qText">Question</div>
+        <div class="q-opts" id="qOpts"></div>
+        <div id="qNextWrap" style="display:none;text-align:center"><button class="btn btn-g btn-sm" onclick="nextQ()">Next <i class="fas fa-arrow-right"></i></button></div>
+      </div>
+    </div>
+    <div id="qResView" style="display:none">
+      <div class="quiz-area"><div class="q-res">
+        <div class="q-res-score grad" id="qFinalScore">80/100</div>
+        <div style="color:var(--text2);margin-bottom:22px;font-size:0.9rem" id="qResMsg">Great work!</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-g btn-sm" onclick="quitQuiz()"><i class="fas fa-redo"></i> Play Again</button>
+          <button class="btn btn-o btn-sm" onclick="showPage('games')">🏆 Leaderboard</button>
+        </div>
+      </div></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- BLOG -->
+<div class="page" id="page-blog">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Blog / Learn</div><h1 class="h2">📰 Learn & Grow</h1><p class="sub">Prompting tips, AI tutorials and tools.</p></div></div>
+  <div class="sec-sm"><div class="w"><div class="blog-grid" id="blogGrid"></div></div></div>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <div class="page-hero"><div class="w"><div class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</div><div class="label">Contact</div><h1 class="h2">📩 Contact Us</h1><p class="sub">We'd love to hear from you.</p></div></div>
+  <div class="sec-sm"><div class="w">
+    <div class="contact-grid">
+      <div class="card contact-info-box">
+        <h3 class="h3" style="margin-bottom:18px">Get in Touch</h3>
+        <div class="email-chip"><i class="fas fa-envelope"></i><div><div style="font-size:0.74rem;color:var(--text3);margin-bottom:2px">Email</div><a href="mailto:Jagaaistudio@gmail.com" style="color:var(--accent3);font-weight:700">Jagaaistudio@gmail.com</a></div></div>
+        <p class="sub" style="font-size:0.85rem;margin-bottom:20px">Have questions, feedback or partnership ideas? Reach out and we'll get back to you within 24 hours.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="soc"><i class="fab fa-twitter"></i></div><div class="soc"><i class="fab fa-instagram"></i></div><div class="soc"><i class="fab fa-youtube"></i></div><div class="soc"><i class="fab fa-discord"></i></div>
+        </div>
+      </div>
+      <div class="card contact-form-box">
+        <h3 class="h3" style="margin-bottom:18px" data-en="Send a Message" data-hi="संदेश भेजें">Send a Message</h3>
+        <div class="fg"><label class="fl" data-en="Name" data-hi="नाम">Name</label><input class="fi" type="text" placeholder="Your name"></div>
+        <div class="fg"><label class="fl" data-en="Email" data-hi="ईमेल">Email</label><input class="fi" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label class="fl" data-en="Message" data-hi="संदेश">Message</label><textarea class="ft-area" placeholder="Type your message..."></textarea></div>
+        <button class="btn btn-g" style="width:100%;justify-content:center" onclick="showToast('Message sent! We\'ll reply soon 🚀')" data-en="Ask a Question" data-hi="सवाल पूछें">Ask a Question</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="w">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="cursor:default;margin-bottom:12px">
+          <div class="logo-ring-wrap"><div class="logo-r1"></div><div class="logo-r2"></div><div class="logo-core"></div></div>
+          <div class="logo-text-span"><span class="lt-j">J</span><span class="lt-a1">A</span><span class="lt-g">G</span><span class="lt-a2">A</span><span class="lt-ai"> AI</span></div>
+        </div>
+        <div class="fd">The ultimate AI prompt library for Indian creators, developers, and dreamers. Free forever.</div>
+        <div class="ft-socials"><div class="soc"><i class="fab fa-twitter"></i></div><div class="soc"><i class="fab fa-instagram"></i></div><div class="soc"><i class="fab fa-youtube"></i></div><div class="soc"><i class="fab fa-discord"></i></div><div class="soc"><i class="fab fa-github"></i></div></div>
+      </div>
+      <div><div class="ft-col-ttl">Explore</div><div class="ft-links"><span class="ft-link" onclick="showPage('library')">Prompt Library</span><span class="ft-link" onclick="showPage('photo')">Photo Prompts</span><span class="ft-link" onclick="showPage('video')">Video Prompts</span><span class="ft-link" onclick="showPage('trending')">Trending</span></div></div>
+      <div><div class="ft-col-ttl">Community</div><div class="ft-links"><span class="ft-link" onclick="showPage('community')">Share Prompts</span><span class="ft-link" onclick="showPage('games')">Games & Rewards</span><span class="ft-link" onclick="showPage('quiz')">Quiz</span><span class="ft-link" onclick="showPage('blog')">Blog</span></div></div>
+      <div><div class="ft-col-ttl">Company</div><div class="ft-links"><span class="ft-link" onclick="showPage('contact')">Contact</span><span class="ft-link">Privacy Policy</span><span class="ft-link">Terms</span><a class="ft-link" href="mailto:Jagaaistudio@gmail.com">Jagaaistudio@gmail.com</a></div></div>
+    </div>
+    <div class="footer-bottom"><div>© 2025 JAGA AI. Built with ❤️ in India.</div><div style="color:var(--accent3)">Jagaaistudio@gmail.com</div></div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════ */
+const PROMPTS=[
+  {id:1,cat:'image',title:'Cinematic Portrait – Golden Hour',desc:'Hyper-realistic golden hour portrait with dramatic rim lighting and shallow DoF.',prompt:'A hyper-realistic portrait photograph of a young Indian woman with traditional jewelry, golden hour lighting creating warm backlight, bokeh background of blurred marigolds, shot on Sony A7R IV with 85mm f/1.4, cinematic color grade, 8K resolution, --ar 4:5 --style raw',tags:['portrait','realistic','photography'],diff:'Pro',icon:'🌅',ibg:'rgba(99,102,241,0.12)',ic:'#6366f1',hot:true,tips:['Specify exact camera gear for realism','Mention time of day and weather','Add cultural or ethnic details']},
+  {id:2,cat:'image',title:'Cyberpunk Indian Megacity',desc:'Futuristic neon-lit Mumbai at midnight with flying vehicles and holographic ads.',prompt:'Aerial drone view of a futuristic Indian megacity at midnight, neon hoardings in Hindi and English, flying electric autos leaving light trails, rain-slicked streets, Bollywood holographic billboards, cyberpunk meets Mughal architecture, ultra-detailed, cinematic, 16:9',tags:['cyberpunk','city','sci-fi'],diff:'Advanced',icon:'🌆',ibg:'rgba(6,182,212,0.1)',ic:'#06b6d4',hot:true,tips:['Blend cultural elements with sci-fi aesthetic','Specify weather — rain increases drama','Use --ar 16:9 for cinematic widescreen']},
+  {id:3,cat:'image',title:'Watercolor Fantasy Forest',desc:'Magical glowing forest with bioluminescent plants in Studio Ghibli style.',prompt:'A magical enchanted forest at twilight, watercolor illustration style, bioluminescent blue and purple mushrooms glowing, tiny fairies with light-trail wings, ancient banyan trees with wise expressions, Studio Ghibli inspired, soft pastel palette, --ar 4:3',tags:['fantasy','watercolor','ghibli'],diff:'Beginner',icon:'🌲',ibg:'rgba(16,185,129,0.1)',ic:'#10b981',tips:['Reference Studios for consistent style','Bioluminescent = automatic glow','Name a specific color palette']},
+  {id:4,cat:'chatgpt',title:'IIT/NEET Socratic Tutor',desc:'Transform AI into a patient Socratic tutor for competitive exam prep.',prompt:'You are a Socratic tutor for IIT JEE and NEET preparation. Help me understand [SUBJECT] through guiding questions rather than direct answers. Apply NCERT foundations first, then advance to exam-level problems. Never give the answer directly — ask leading questions that help me discover it. Start by assessing my current level in [TOPIC].',tags:['education','IIT','NEET'],diff:'Beginner',icon:'🎓',ibg:'rgba(249,115,22,0.1)',ic:'#f97316',hot:true,tips:['Specify board (CBSE/State)','Request Hindi explanations if needed','Ask for solved examples after explanation']},
+  {id:5,cat:'chatgpt',title:'Startup Business Plan – India',desc:'Complete startup business plan tailored for the Indian market.',prompt:'Act as an experienced Indian startup advisor and MBA consultant. Create a comprehensive business plan for [BUSINESS IDEA] targeting [CITY/TIER] in India. Include: executive summary, TAM/SAM/SOM analysis, competitive landscape, Indian regulatory requirements (GST, licensing), funding options (Startup India, SIDBI, angel networks), 3-year P&L in INR, go-to-market via WhatsApp and Instagram. Use clear headers.',tags:['startup','india','business'],diff:'Advanced',icon:'🚀',ibg:'rgba(244,63,94,0.1)',ic:'#f43f5e',hot:true,tips:['Include specific city tier','Add budget constraints upfront','Request executive summary separately']},
+  {id:6,cat:'chatgpt',title:'Hinglish Content Writer',desc:'Viral Instagram & YouTube content in Hinglish for Indian audiences.',prompt:'You are a viral content creator specializing in Hinglish (Hindi + English blend) for Indian Instagram and YouTube. Create [CONTENT TYPE] about [TOPIC] for [AGE GROUP] Indians. Use trendy Hinglish phrases, Bollywood references, cricket metaphors, and a conversational desi tone. Generate 5 hook variations and 3 CTA options.',tags:['content','hinglish','social-media'],diff:'Beginner',icon:'✍️',ibg:'rgba(168,85,247,0.1)',ic:'#a855f7',hot:true,tips:['3-second hook is everything','Hinglish doubles engagement','Specify platform: Reels vs YouTube']},
+  {id:7,cat:'coding',title:'Senior Code Reviewer',desc:'Comprehensive code review covering bugs, security, performance & best practices.',prompt:'Act as a senior software engineer with 10+ years in Python/JavaScript. Review this code and structure feedback as: (1) Critical Bugs, (2) Security Vulnerabilities, (3) Performance Issues, (4) Code Quality, (5) Best Practices. Rate quality 1-10. Provide fixed version with comments.\n\nCode:\n[PASTE CODE]',tags:['code-review','debugging','best-practices'],diff:'Pro',icon:'👨‍💻',ibg:'rgba(99,102,241,0.1)',ic:'#6366f1',tips:['Paste actual code','Mention tech stack version','Ask for refactored version after']},
+  {id:8,cat:'marketing',title:'Viral Reels Script Generator',desc:'5 high-engagement Instagram Reels scripts for Indian brands.',prompt:'Write 5 viral Instagram Reels scripts for [BRAND] selling [PRODUCT] to [AUDIENCE] in India. Each 30-60 second script: Hook (0-3s), Problem (3-10s), Solution reveal (10-25s), Social proof (25-45s), CTA (45-60s). Use Hinglish, trending audio suggestions, FOMO triggers. Include on-screen text overlays.',tags:['reels','instagram','marketing'],diff:'Beginner',icon:'📱',ibg:'rgba(249,115,22,0.1)',ic:'#f97316',hot:true,tips:['First 3 seconds determine everything','FOMO doubles conversion rate','Always include one price anchor']},
+  {id:9,cat:'study',title:'Feynman Technique Explainer',desc:'Any topic explained at 5 levels using the Feynman Technique.',prompt:'Explain [TOPIC] using the Feynman Technique at 5 levels: Level 1 (Age 10): Simple analogy. Level 2 (High School): Core mechanism. Level 3 (College): Technical details. Level 4 (Expert): Nuances and exceptions. Level 5 (Cross-domain): Connection to [OTHER FIELD]. After each level, give 3 self-test questions.',tags:['feynman','learning','study'],diff:'Beginner',icon:'🧠',ibg:'rgba(245,158,11,0.1)',ic:'#f59e0b',hot:true,tips:['Use Indian everyday examples','Request bilingual explanation','Add common exam questions']},
+  {id:10,cat:'coding',title:'Full Stack App Architect',desc:'Complete system design and tech stack recommendation for web/mobile apps.',prompt:'Design a production-ready full-stack architecture for [APP NAME] — a [APP TYPE] for [TARGET USERS]. Provide: tech stack recommendation with justification, database schema with relations, API endpoint structure, authentication strategy, deployment on AWS/Railway/Vercel, CI/CD pipeline, estimated monthly cost for [USER COUNT] users.',tags:['architecture','system-design','backend'],diff:'Advanced',icon:'🏗️',ibg:'rgba(6,182,212,0.1)',ic:'#06b6d4',tips:['Specify user scale upfront','Include budget constraints','Mention mobile vs web priority']},
+  {id:11,cat:'marketing',title:'Amazon Product Listing Writer',desc:'SEO-optimized Amazon India product listing that converts.',prompt:'Write an optimized Amazon India listing for [PRODUCT]. Include: Title (200 chars, keyword-first), 5 bullet points (CAPS header + benefit), product description with HTML bold, backend search terms (250 bytes), A+ content paragraph. Target keywords: [PRIMARY], [SECONDARY]. Mention GST-inclusive pricing and competitor differentiation from [COMPETITORS].',tags:['amazon','ecommerce','seo'],diff:'Pro',icon:'🛒',ibg:'rgba(16,185,129,0.1)',ic:'#10b981',tips:['Front-load primary keyword in title','5 bullets = 5 objections answered','Backend terms: no repetition']},
+  {id:12,cat:'video',title:'Cinematic Product Demo',desc:'90-second product demo video script for YouTube & Reels.',prompt:'Create a 90-second product demo video for [PRODUCT], vertical format: Scene 1 (0-8s): Overhead flat lay, slow zoom, morning light. Scene 2 (8-25s): Unboxing, satisfying tactile sounds, macro detail. Scene 3 (25-60s): Product in use, Indian home setting, lifestyle B-roll. Scene 4 (60-90s): Key benefit text, testimonial, CTA. Color grade: warm, premium. Music: lo-fi beats.',tags:['product-video','youtube','unboxing'],diff:'Pro',icon:'🎬',ibg:'rgba(168,85,247,0.1)',ic:'#a855f7',hot:true,tips:['Specify 9:16 or 16:9 aspect ratio','Indian home setting increases relatability','Include no-voiceover version for Reels']},
+  {id:13,cat:'music',title:'Bollywood Fusion Music Brief',desc:'Complete music production brief for Suno AI and Udio.',prompt:'Create a music production brief for Suno AI: Genre = Modern Bollywood fusion. Tempo = 96 BPM. Key = D minor. Mood = [romantic/euphoric/melancholic]. Instruments: Tabla base, sitar melody, 808 sub-bass, ambient synths, female vocal chops. Structure: 8-bar intro → verse (16) → pre-chorus (8) → chorus (16) → bridge → final chorus. Reference: Kesariya, Raataan Lambiyan.',tags:['bollywood','music','suno'],diff:'Advanced',icon:'🎵',ibg:'rgba(244,63,94,0.1)',ic:'#f43f5e',tips:['Reference real tracks for accuracy','BPM shapes energy level','Include vocal style notes']},
+  {id:14,cat:'study',title:'UPSC Mains Answer Writer',desc:'Structure perfect 250-word UPSC Mains answers with current references.',prompt:'Act as a UPSC expert mentor with 15+ years experience. Write a model answer for: "[QUESTION]". Format: Intro (2-3 lines, key term definition), Body (4-5 paras with subheadings, balanced view, data, examples), Conclusion (way forward, constitutional vision). Word limit: [150/250]. Include recent Supreme Court judgments and government schemes from 2022-2025.',tags:['UPSC','IAS','civil-services'],diff:'Advanced',icon:'📜',ibg:'rgba(99,102,241,0.1)',ic:'#6366f1',tips:['Specify exact word limit','Request ASCII flowchart for complex topics','Ask for 2024-2025 references only']},
+  {id:15,cat:'image',title:'Luxury Jewellery Photography',desc:'Professional product shot of Indian jewellery with advertising quality.',prompt:'Professional product photography of an intricate Kundan gold necklace set, white Carrara marble surface, dramatic rim lighting revealing fine filigree work, macro gemstone detail, shallow depth of field, pure white background, Vogue India advertising quality, --ar 1:1',tags:['product','jewellery','photography'],diff:'Pro',icon:'💎',ibg:'rgba(245,158,11,0.1)',ic:'#f59e0b',tips:['Surface material affects reflections','Mention publication for tone','Single prop creates cleaner focus']},
+  {id:16,cat:'chatgpt',title:'Email Rewriter – Any Tone',desc:'Rewrite emails to be professional, warm, assertive, or any tone needed.',prompt:'Rewrite this email in [TONE: professional/warm/assertive/concise] while keeping all key information. After rewriting, list the 3 biggest changes and why. Original email:\n\n[PASTE EMAIL]',tags:['email','communication','writing'],diff:'Beginner',icon:'📧',ibg:'rgba(16,185,129,0.1)',ic:'#10b981',tips:['Specify receiving audience','Mention relationship context','Ask for subject line options too']},
+];
+
+const PHOTO_DATA={
+  men:[
+    {title:'Bollywood Hero Portrait',desc:'Leading man in dramatic studio lighting',emoji:'👨',bg:'linear-gradient(135deg,#1a1a2e,#16213e)',prompt:'Hyper-realistic portrait of a handsome Indian man, Bollywood hero look, strong jawline, intense dark eyes, dramatic side lighting, black sherwani, 8K, --ar 2:3'},
+    {title:'CEO Headshot',desc:'Professional boardroom executive portrait',emoji:'💼',bg:'linear-gradient(135deg,#0f3460,#533483)',prompt:'Professional LinkedIn headshot of confident Indian businessman 40s, navy blue suit, warm smile, Mumbai skyline background, f/2.8, natural light, editorial quality'},
+    {title:'Fitness Athlete',desc:'Athletic outdoor portrait with mountain backdrop',emoji:'💪',bg:'linear-gradient(135deg,#134e5e,#71b280)',prompt:'Athletic Indian man in his 20s doing fitness pose against Himalayan sunrise, golden rim light, muscle definition, Nike outfit, sports commercial quality, 8K'},
+    {title:'Traditional Groom',desc:'Regal Indian groom in full wedding attire',emoji:'👘',bg:'linear-gradient(135deg,#8B0000,#FFD700)',prompt:'Handsome Indian groom in golden sherwani and red turban, golden hour outdoor, jasmine floral backdrop, Rajasthani palace, Vogue India wedding editorial, 4:5'},
+    {title:'Street Style',desc:'Urban candid lifestyle shot',emoji:'🏙️',bg:'linear-gradient(135deg,#232526,#414345)',prompt:'Candid street photo of young Indian man walking through Old Delhi market, golden hour, film grain, Leica Q2 aesthetic, motion blur background, --ar 4:5'},
+    {title:'Artist Portrait',desc:'Creative professional environmental portrait',emoji:'🎨',bg:'linear-gradient(135deg,#373b44,#4286f4)',prompt:'Environmental portrait of Indian male artist in creative studio, paint-stained hands holding brush, warm Edison bulb light, artwork visible in background, artistic shallow DOF'},
+  ],
+  women:[
+    {title:'Bharatanatyam Dancer',desc:'Classical dancer in full traditional costume',emoji:'💃',bg:'linear-gradient(135deg,#FF6B6B,#FFD93D)',prompt:'Beautiful South Indian classical Bharatanatyam dancer mid-pose, full gold silk costume, intricate temple jewelry, stage lighting, hands in mudra, 8K, --ar 4:5'},
+    {title:'Modern Woman CEO',desc:'Powerful executive in contemporary fashion',emoji:'👩‍💼',bg:'linear-gradient(135deg,#2c3e50,#3498db)',prompt:'Powerful portrait of Indian woman CEO in 40s, sharp navy blazer, confident posture, Mumbai skyline through glass windows, editorial lighting, Forbes magazine quality'},
+    {title:'Bridal Portrait',desc:'Ethereal Indian bride with floral backdrop',emoji:'👰',bg:'linear-gradient(135deg,#ee0979,#ff6a00)',prompt:'Ethereal Indian bride in pink lehenga, fresh marigold and rose floral wall, golden hour backlit silhouette glow, Vogue India editorial, --ar 4:5'},
+    {title:'Tech Startup Founder',desc:'Young Indian tech entrepreneur',emoji:'💻',bg:'linear-gradient(135deg,#0f0c29,#302b63)',prompt:'Young Indian woman developer early 20s, neon light aesthetic, laptop screen glow, trendy streetwear, cyberpunk meets Indian urban youth, Instagram editorial'},
+    {title:'Yoga Sunrise',desc:'Serene yoga portrait at golden sunrise',emoji:'🧘‍♀️',bg:'linear-gradient(135deg,#f7971e,#ffd200)',prompt:'Beautiful Indian woman in white linen doing Surya Namaskar on Goa beach at sunrise, long shadow across sand, golden light, wellness brand photography'},
+    {title:'Vintage Bollywood Glam',desc:'1960s Bollywood-inspired glamour photo',emoji:'🌸',bg:'linear-gradient(135deg,#c94b4b,#4b134f)',prompt:'Vintage 1960s Bollywood glamour of beautiful Indian actress, retro saree drape, classic wave hairstyle, dramatic kohl eyes, black and white with hand-colored tint, film grain'},
+  ]
+};
+
+const VIDEO_DATA={
+  men:[
+    {title:'Action Hero Sequence',desc:'Cinematic action reel for short film',emoji:'🎬',bg:'linear-gradient(135deg,#232526,#414345)',prompt:'A cinematic slow-motion sequence of an Indian action hero in dramatic combat, golden dust particles, lens flares, hero angle low shot, Tollywood blockbuster aesthetic, 120fps'},
+    {title:'CEO Interview',desc:'Professional boardroom talking head video',emoji:'📹',bg:'linear-gradient(135deg,#1a1a2e,#16213e)',prompt:'Clean corporate interview setup of Indian CEO, bokeh office background, three-point professional lighting, shallow DOF, LinkedIn profile video quality, conversational tone'},
+    {title:'Street Style Walk',desc:'Fashion-forward street videography',emoji:'🚶',bg:'linear-gradient(135deg,#0f3460,#533483)',prompt:'Trendy slow-motion walk shot of young Indian man in streetwear through Mumbai Bandra, neon lights background, golden hour, cinematic anamorphic flare, 60fps'},
+    {title:'Workout Motivation',desc:'High-energy fitness motivation Reel',emoji:'⚡',bg:'linear-gradient(135deg,#134e5e,#71b280)',prompt:'Fast-cut fitness motivation video of Indian male athlete, gym setting, dramatic lighting, sweat particles, epic music sync cuts, Instagram Reels 9:16 format, motivational text overlays'},
+    {title:'Traditional Folk Dance',desc:'Cultural heritage documentation video',emoji:'🎭',bg:'linear-gradient(135deg,#8B0000,#FFD700)',prompt:'Documentary-style video of traditional Bhangra performance, overhead drone shot, vibrant turbans and costumes, golden hour outdoor, slow-motion confetti burst in finale'},
+    {title:'Wedding Teaser Film',desc:'Cinematic wedding highlight reel',emoji:'💒',bg:'linear-gradient(135deg,#ee0979,#ff6a00)',prompt:'Cinematic wedding teaser film, 90 seconds, golden hour establishing shots of venue, emotional exchange of vows close-up, drone pullback revealing decorated mandap, string quartet score'},
+  ],
+  women:[
+    {title:'Saree Draping Tutorial',desc:'Elegant lifestyle video showing draping',emoji:'🎀',bg:'linear-gradient(135deg,#ee0979,#ff6a00)',prompt:'Aesthetic saree draping tutorial video, natural morning light, minimal Indian home setting, close-up hands detailing pleat work, soft instrumental background, 9:16 Reels format'},
+    {title:'Dance Performance Reel',desc:'Classical or contemporary showcase',emoji:'💃',bg:'linear-gradient(135deg,#FF6B6B,#FFD93D)',prompt:'Artistic dance performance reel of Indian woman doing Kathak fusion, stage lighting with dramatic shadows, slow-motion hair whip, color-graded warm cinematic tones, multi-angle cuts'},
+    {title:'Founder Story Film',desc:'Documentary entrepreneur journey video',emoji:'🚀',bg:'linear-gradient(135deg,#2c3e50,#3498db)',prompt:'Mini documentary of Indian woman entrepreneur, workspace B-roll montage, passionate talking head interview, team collaboration shots, city drone establishing, brand color grade'},
+    {title:'Mehndi Ceremony',desc:'Traditional henna ceremony highlight reel',emoji:'🌿',bg:'linear-gradient(135deg,#c94b4b,#4b134f)',prompt:'Cinematic mehndi ceremony highlight video, close-up henna application macro shots, laughter and celebration candid moments, outdoor golden hour, Bollywood soundtrack sync'},
+    {title:'Beauty Transformation',desc:'Glamorous makeup transformation Reel',emoji:'💄',bg:'linear-gradient(135deg,#f953c6,#b91d73)',prompt:'Satisfying makeup transformation video split-screen, professional lighting setup, before/after reveal, product close-ups, color-graded luxury beauty brand aesthetic, trending audio sync'},
+    {title:'Travel Vlog Opener',desc:'Adventure travel channel intro sequence',emoji:'✈️',bg:'linear-gradient(135deg,#134e5e,#71b280)',prompt:'Cinematic travel vlog opening sequence, drone over Himalayas, travel montage of Indian destinations, energetic music, animated location text overlays, warm color grade, 16:9'},
+  ]
+};
+
+const BLOG_DATA=[
+  {title:'Top 10 Midjourney v7 Prompts That Went Viral',excerpt:'Midjourney v7 changed everything. Here are the 10 prompts our community used to create viral images this month.',emoji:'🖼️',bg:'linear-gradient(135deg,#1a1a2e,#16213e)',cat:'Image',date:'Feb 15, 2025',read:'5 min'},
+  {title:'How to Write AI Prompts That Actually Work',excerpt:'Most people write vague prompts. This guide shows you exactly how to structure prompts for consistent, high-quality outputs every time.',emoji:'✍️',bg:'linear-gradient(135deg,#0f3460,#533483)',cat:'Guide',date:'Feb 10, 2025',read:'8 min'},
+  {title:'Best AI Tools for Indian Creators in 2025',excerpt:'From Krutrim to ChatGPT — a comprehensive guide to the best AI tools available for Indian creators, students, and businesses.',emoji:'🇮🇳',bg:'linear-gradient(135deg,#FF6B6B,#FFD93D)',cat:'Tools',date:'Feb 5, 2025',read:'10 min'},
+  {title:'ChatGPT vs Claude vs Gemini: 2025 Showdown',excerpt:'We ran 500 tests across creative writing, coding, math and reasoning. Here are the unbiased results with real examples.',emoji:'🤖',bg:'linear-gradient(135deg,#134e5e,#71b280)',cat:'Comparison',date:'Feb 1, 2025',read:'12 min'},
+  {title:'AI Prompts for UPSC: Complete Guide',excerpt:'How IAS aspirants are using ChatGPT, Claude and custom prompts to master current affairs, essay writing, and answer structuring.',emoji:'📜',bg:'linear-gradient(135deg,#8B0000,#333)',cat:'Study',date:'Jan 28, 2025',read:'7 min'},
+  {title:'Prompt Engineering: Beginner to Expert',excerpt:'Complete guide from basic commands to chain-of-thought, few-shot, and system prompt engineering techniques with examples.',emoji:'🧪',bg:'linear-gradient(135deg,#232526,#414345)',cat:'Tutorial',date:'Jan 24, 2025',read:'15 min'},
+];
+
+const QUIZ_DATA={
+  gk:{name:'General Knowledge',icon:'🌍',color:'#06b6d4',qs:[
+    {q:'Capital of India?',o:['Mumbai','New Delhi','Kolkata','Chennai'],a:1},
+    {q:'Father of the Indian Constitution?',o:['Gandhi','Nehru','B.R. Ambedkar','Patel'],a:2},
+    {q:'Largest state in India by area?',o:['Maharashtra','MP','Rajasthan','UP'],a:2},
+    {q:'National animal of India?',o:['Lion','Tiger','Elephant','Leopard'],a:1},
+    {q:'Year of Indian independence?',o:['1945','1946','1947','1948'],a:2},
+    {q:'Who wrote the national anthem?',o:['Bankim Chandra','Tagore','Naidu','Bharati'],a:1},
+    {q:'Smallest continent?',o:['Europe','Antarctica','Australia','South America'],a:2},
+    {q:'Currency of Japan?',o:['Yuan','Won','Yen','Baht'],a:2},
+    {q:'How many continents?',o:['5','6','7','8'],a:2},
+    {q:'Longest river in the world?',o:['Amazon','Nile','Ganges','Yangtze'],a:1},
+  ]},
+  cricket:{name:'Cricket',icon:'🏏',color:'#f97316',qs:[
+    {q:'Most ODI centuries record holder?',o:['Ponting','Sachin','Kohli','Lara'],a:1},
+    {q:'Balls in a standard over?',o:['4','5','6','8'],a:2},
+    {q:'First Cricket World Cup winner?',o:['Australia','India','West Indies','England'],a:2},
+    {q:'"God of Cricket" nickname?',o:['Kapil','Kohli','Sachin','Gavaskar'],a:2},
+    {q:'Highest Test score ever?',o:['400*','380','375','447*'],a:0},
+    {q:'"Mahi" nickname belongs to?',o:['Kohli','Rohit','Dhoni','Ganguly'],a:2},
+    {q:'Players in a cricket team?',o:['9','10','11','12'],a:2},
+    {q:'LBW stands for?',o:['Leg Before Wicket','Left Behind Wicket','Last Ball Win','Leg Break Wicket'],a:0},
+    {q:'Largest cricket stadium?',o:['Eden Gardens','Wankhede','Narendra Modi Stadium','Chepauk'],a:2},
+    {q:'India\'s 2011 World Cup final opponent?',o:['Australia','Pakistan','Sri Lanka','England'],a:2},
+  ]},
+  bollywood:{name:'Bollywood',icon:'🎬',color:'#a855f7',qs:[
+    {q:"India's first talkie film?",o:['Mother India','Alam Ara','Sholay','Guide'],a:1},
+    {q:'Director of "3 Idiots"?',o:['Karan Johar','Bhansali','Rajkumar Hirani','Imtiaz Ali'],a:2},
+    {q:'Highest global box office Bollywood film?',o:['KGF 2','Pathaan','Bahubali 2','Dangal'],a:1},
+    {q:'"King of Romance" in Bollywood?',o:['Salman','Aamir','Shah Rukh','Hrithik'],a:2},
+    {q:"AR Rahman's first Bollywood film?",o:['Lagaan','Dil Se','Roja','Bombay'],a:2},
+    {q:'Who directed Sholay (1975)?',o:['Manmohan Desai','Yash Chopra','Ramesh Sippy','Benegal'],a:2},
+    {q:'First Oscar-nominated Indian actress?',o:['Madhuri','Shabana Azmi','Aishwarya','Smita Patil'],a:1},
+    {q:'"Paa" (2009) star?',o:['Amitabh Bachchan','Abhishek','Rishi Kapoor','Naseeruddin'],a:0},
+    {q:'First International Emmy for India?',o:['Scam 1992','Delhi Crime','Sacred Games','Mirzapur'],a:1},
+    {q:'Composer of Kal Ho Na Ho music?',o:['AR Rahman','Shankar Ehsaan Loy','Sonu Nigam','Pritam'],a:1},
+  ]},
+  tech:{name:'Technology',icon:'💻',color:'#10b981',qs:[
+    {q:'Who founded Apple Inc.?',o:['Bill Gates','Steve Jobs','Jeff Bezos','Larry Page'],a:1},
+    {q:'HTTP stands for?',o:['HyperText Transfer Protocol','High Tech Transfer','Hyper Terminal Text','HyperText Transmission'],a:0},
+    {q:'Python creator?',o:['Java','C++','Guido van Rossum','Ruby'],a:2},
+    {q:'CPU stands for?',o:['Central Processing Unit','Computer Power Unit','Core Processor Utility','Central Program Utility'],a:0},
+    {q:'Android developer?',o:['Apple','Microsoft','Google','Samsung'],a:2},
+    {q:'Microsoft CEO?',o:['Sundar Pichai','Satya Nadella','Indra Nooyi','Shantanu'],a:1},
+    {q:'Instagram owner?',o:['Google','Twitter','Meta','Apple'],a:2},
+    {q:'iOS primary language?',o:['Java','Kotlin','Swift','Python'],a:2},
+    {q:'World\'s most popular programming language (2024)?',o:['Java','Python','JavaScript','C++'],a:2},
+    {q:'Wi-Fi stands for?',o:['Wireless Fidelity','Wide Frequency','Wireless Firewall','Web Interface'],a:0},
+  ]},
+  ai:{name:'AI & Internet',icon:'🤖',color:'#6366f1',qs:[
+    {q:'GPT stands for?',o:['General Pre-Training','Generative Pre-trained Transformer','Graphical Processing Tech','General Protocol Transfer'],a:1},
+    {q:'ChatGPT creator?',o:['Google','Microsoft','OpenAI','Meta'],a:2},
+    {q:"Google's AI assistant?",o:['Cortana','Alexa','Gemini','Siri'],a:2},
+    {q:'India\'s Krutrim AI was founded by?',o:['Ratan Tata','Ola\'s Bhavish Aggarwal','Mukesh Ambani','Paytm\'s Vijay'],a:1},
+    {q:'OpenAI CEO?',o:['Elon Musk','Sam Altman','Satya Nadella','Ilya Sutskever'],a:1},
+    {q:'Claude AI creator?',o:['OpenAI','Google','Anthropic','Meta'],a:2},
+    {q:'LLM stands for?',o:['Large Language Model','Layered Learning Mechanism','Linear Logic Module','Local Learning Machine'],a:0},
+    {q:'Midjourney is used for?',o:['Text','Image generation','Code','Music'],a:1},
+    {q:'Prompt engineering is?',o:['Building AI hardware','Crafting AI inputs for better outputs','Programming AI','Designing AI chips'],a:1},
+    {q:'DALL·E is made by?',o:['Google','Stability AI','OpenAI','Adobe'],a:2},
+  ]},
+  trivia:{name:'Fun Trivia',icon:'🎉',color:'#f43f5e',qs:[
+    {q:'Adult human teeth count?',o:['28','30','32','34'],a:2},
+    {q:'Middle stripe of Indian flag?',o:['Green','White','Orange','Blue'],a:1},
+    {q:'Most spoken language globally?',o:['English','Spanish','Mandarin','Hindi'],a:2},
+    {q:'Hexagon sides?',o:['5','6','7','8'],a:1},
+    {q:'Planet with most moons?',o:['Jupiter','Saturn','Uranus','Neptune'],a:1},
+    {q:'Smallest country?',o:['Monaco','San Marino','Vatican City','Liechtenstein'],a:2},
+    {q:'Adult human bones?',o:['196','206','216','226'],a:1},
+    {q:'Photosynthesis uses which gas?',o:['Oxygen','Nitrogen','Carbon Dioxide','Hydrogen'],a:2},
+    {q:'Largest ocean?',o:['Atlantic','Indian','Arctic','Pacific'],a:3},
+    {q:'Gold\'s chemical symbol?',o:['Go','Gd','Au','Ag'],a:2},
+  ]}
+};
+
+const REWARD_PROMPTS=[
+  'Divine golden hour photograph of a misty Himalayan valley, ancient pine forests, prayer flags fluttering, Tibetan monastery on cliff, sunrise rays cutting clouds, 8K, --ar 16:9 --style raw',
+  'Hyper-realistic CGI of Rajasthani marketplace at blue hour, vibrant turbans and sarees, spice merchants, intricate haveli architecture, cinematic lens flare, ultra-detailed, 4K',
+  'Abstract AI-generated album cover: geometric mandala morphing into neural network visualization, deep gold and violet, luxury vinyl aesthetic, high-contrast gradient mesh background',
+  'Professional product photography of a floating smartphone in zero gravity, light particles orbiting, dramatic dark background, commercial advertising quality, studio rim lighting, 8K',
+  'Magical realist painting of Mumbai at night from a flying carpet, Art Deco buildings glowing, CST illuminated, rain reflecting street lights, García Márquez meets Dalí, ultra-detailed',
+];
+
+const LEADERBOARD=[
+  {name:'Arjun Sharma',pts:4850,badge:'Legend',ava:'🏆'},
+  {name:'Priya Verma',pts:3920,badge:'Master',ava:'⚡'},
+  {name:'Rohan Gupta',pts:3140,badge:'Master',ava:'🎯'},
+  {name:'Ananya Singh',pts:2580,badge:'Expert',ava:'🔥'},
+  {name:'Kabir Khan',pts:1200,badge:'Rising',ava:'🌟'},
+  {name:'Meera Patel',pts:890,badge:'Starter',ava:'🎮'},
+];
+
+const COMMUNITY_PROMPTS=[
+  {author:'RajAI',ava:'#6366f1',title:'Vintage Bollywood Poster',cat:'Image',prompt:'Create a vintage 1970s Bollywood movie poster for a fictional film called "Dil Ka Raaz", hand-painted aesthetic, dramatic typography in Hindi, hero and heroine in classic poses, aged paper texture',time:'2 min ago'},
+  {author:'PriyaCode',ava:'#10b981',title:'Python Interview Prep',cat:'Coding',prompt:'Act as a senior Python interviewer. Ask me 10 progressively difficult Python questions covering OOP, decorators, generators, async/await, and system design. After each answer, rate 1-5 and explain improvements.',time:'15 min ago'},
+  {author:'ViratFan',ava:'#f97316',title:'Cricket Commentary AI',cat:'ChatGPT',prompt:'You are Ravi Shastri doing live cricket commentary. Describe a dramatic last-ball six by India to win the World Cup final against Pakistan. Make it as epic and emotional as possible.',time:'1 hr ago'},
+];
+
+/* ════════════════════════════════════════════
+   APP STATE
+════════════════════════════════════════════ */
+let curUser=null,favs=[],pts=0,gamesPlayed=0,quizzesDone=0,unlocked=0,tttWinsVal=0;
+let communityPrompts=[...COMMUNITY_PROMPTS];
+let activityLog=[];
+let curLang='en';
+let curDetailId=null;
+let libFavOnly=false;
+let curQuizCat=null,quizQs=[],quizIdx=0,quizScore=0,qAnswered=false;
+
+// Snake
+let sLoop=null,snake=[],sApple={x:5,y:5},sDir='RIGHT',sPending='RIGHT',sRunning=false,sScoreVal=0;
+const SGRID=18,SCELL=20;
+
+// TTT
+let tttBoard=[],tttActive=false,tttWins=0;
+
+function getBadge(p){return p>=5000?'🏆 Legend':p>=3000?'⚡ Master':p>=2000?'🔥 Expert':p>=1000?'🌟 Rising':p>=500?'🎮 Starter':'🆕 Newcomer';}
+
+function saveState(){
+  if(!curUser)return;
+  const d={pts,gamesPlayed,quizzesDone,unlocked,favs,activityLog:activityLog.slice(0,20),tttWins};
+  localStorage.setItem('jagaUser_'+curUser.email,JSON.stringify(d));
+}
+function loadState(){
+  if(!curUser)return;
+  const d=JSON.parse(localStorage.getItem('jagaUser_'+curUser.email)||'{}');
+  pts=d.pts||0;gamesPlayed=d.gamesPlayed||0;quizzesDone=d.quizzesDone||0;unlocked=d.unlocked||0;
+  favs=d.favs||[];activityLog=d.activityLog||[];tttWins=d.tttWins||0;
+}
+function addPts(n,reason){
+  pts+=n;
+  activityLog.unshift({icon:'⭐',title:`+${n} pts — ${reason}`,time:'Just now'});
+  saveState();updateDash();
+}
+function addActivity(icon,title){
+  activityLog.unshift({icon,title,time:'Just now'});
+  if(activityLog.length>20)activityLog.pop();
+  saveState();
+}
+
+/* ════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════ */
+const PAGES=['home','library','detail','photo','video','trending','community','dashboard','games','snake','tictactoe','quiz','blog','contact','auth'];
+
+function showPage(id){
+  PAGES.forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el)el.classList.remove('on');
+  });
+  const el=document.getElementById('page-'+id);
+  if(el){el.classList.add('on');el.classList.add('page-enter');setTimeout(()=>el.classList.remove('page-enter'),400);}
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const ni=document.querySelector(`.ni[data-page="${id}"]`);
+  if(ni)ni.classList.add('on');
+  closeMob();
+  // page-specific renders
+  if(id==='home'){renderHomeTrending();renderHomeGrid();renderHomeGamesPreview();}
+  if(id==='library')renderLib();
+  if(id==='photo')renderPhoto('men');
+  if(id==='video')renderVideo('men');
+  if(id==='trending'){document.getElementById('trendingGrid').innerHTML=PROMPTS.filter(p=>p.hot).map(buildCard).join('');}
+  if(id==='community')renderCommunity();
+  if(id==='dashboard')updateDash();
+  if(id==='games'){renderGamesPage();renderLB();}
+  if(id==='quiz')renderQuizCats();
+  if(id==='blog')renderBlog();
+  if(id==='snake')initSnakeCanvas();
+  if(id==='tictactoe')initTTT();
+}
+function goHome(){showPage(curUser?'home':'home');}
+
+/* ════════════════════════════════════════════
+   NAVBAR BUILD
+════════════════════════════════════════════ */
+const NAV_ITEMS=[
+  {id:'home',en:'Home',hi:'होम'},
+  {id:'library',en:'Library',hi:'लाइब्रेरी'},
+  {id:'photo',en:'Photos',hi:'फोटो'},
+  {id:'video',en:'Videos',hi:'वीडियो'},
+  {id:'trending',en:'Trending',hi:'ट्रेंडिंग'},
+  {id:'games',en:'Games',hi:'गेम्स'},
+  {id:'quiz',en:'Quiz',hi:'क्विज़'},
+  {id:'community',en:'Community',hi:'कम्युनिटी'},
+  {id:'blog',en:'Blog',hi:'ब्लॉग'},
+  {id:'contact',en:'Contact',hi:'संपर्क'},
+];
+function buildNav(){
+  const center=document.getElementById('navLinks');
+  const mob=document.getElementById('mobNav');
+  center.innerHTML=NAV_ITEMS.map(n=>`<div class="ni" data-page="${n.id}" data-en="${n.en}" data-hi="${n.hi}" onclick="showPage('${n.id}')">${n.en}</div>`).join('');
+  mob.innerHTML=NAV_ITEMS.map(n=>`<div class="mob-ni" onclick="showPage('${n.id}')">${n.en}</div>`).join('');
+}
+function toggleMob(){document.getElementById('mobNav').classList.toggle('open');}
+function closeMob(){document.getElementById('mobNav').classList.remove('open');}
+
+/* ════════════════════════════════════════════
+   THEME
+════════════════════════════════════════════ */
+function toggleTheme(){
+  const d=document.documentElement;
+  const isDark=d.dataset.theme==='dark';
+  d.dataset.theme=isDark?'light':'dark';
+  document.getElementById('themeIco').className=isDark?'fas fa-sun':'fas fa-moon';
+}
+
+/* ════════════════════════════════════════════
+   LANGUAGE
+════════════════════════════════════════════ */
+function setLang(lang){
+  curLang=lang;
+  document.getElementById('lEN').className='lang-btn'+(lang==='en'?' on':'');
+  document.getElementById('lHI').className='lang-btn'+(lang==='hi'?' on':'');
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const txt=el.dataset[lang];
+    if(txt)el.innerHTML=txt;
+  });
+  document.querySelectorAll('[data-en-ph]').forEach(el=>{
+    el.placeholder=el.dataset[lang+'-ph']||el.dataset['en-ph'];
+  });
+  buildNav();
+}
+
+/* ════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════ */
+function switchAuthTab(tab){
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=tab==='signup'?'block':'none';
+  document.getElementById('tabLogin').className='auth-tab'+(tab==='login'?' on':'');
+  document.getElementById('tabSignup').className='auth-tab'+(tab==='signup'?' on':'');
+}
+function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  const stored=JSON.parse(localStorage.getItem('jagaAccounts')||'{}');
+  const err=document.getElementById('lErr');
+  // demo credentials
+  if((email==='demo@jagai.ai'&&pass==='demo123')||(stored[email]&&stored[email].pass===pass)){
+    const name=stored[email]?stored[email].name:'Demo User';
+    loginSuccess({name,email});
+  } else {err.classList.add('show');setTimeout(()=>err.classList.remove('show'),4000);}
+}
+function doSignup(){
+  const name=document.getElementById('sName').value.trim();
+  const email=document.getElementById('sEmail').value.trim();
+  const pass=document.getElementById('sPass').value;
+  const err=document.getElementById('sErr');
+  if(!name||!email||!pass){err.classList.add('show');setTimeout(()=>err.classList.remove('show'),3000);return;}
+  const accounts=JSON.parse(localStorage.getItem('jagaAccounts')||'{}');
+  accounts[email]={name,pass};
+  localStorage.setItem('jagaAccounts',JSON.stringify(accounts));
+  loginSuccess({name,email});
+}
+function loginSuccess(user){
+  curUser=user;
+  loadState();
+  document.getElementById('userPill').style.display='flex';
+  document.getElementById('userAvaSmall').textContent=user.name.charAt(0).toUpperCase();
+  document.getElementById('userNameSmall').textContent=user.name.split(' ')[0];
+  document.getElementById('loginBtn').style.display='none';
+  addActivity('🚀','Logged in to JAGA AI');
+  showToast('Welcome back, '+user.name.split(' ')[0]+'! 👋');
+  showPage('home');
+}
+function logout(){
+  saveState();
+  curUser=null;pts=0;gamesPlayed=0;quizzesDone=0;unlocked=0;favs=[];activityLog=[];
+  document.getElementById('userPill').style.display='none';
+  document.getElementById('loginBtn').style.display='';
+  showToast('Logged out. See you soon! 👋');
+  showPage('auth');
+}
+
+/* ════════════════════════════════════════════
+   HOME RENDERS
+════════════════════════════════════════════ */
+function renderHomeTrending(){
+  const box=document.getElementById('homeTrending');
+  const hot=PROMPTS.filter(p=>p.hot);
+  box.innerHTML=hot.map((p,i)=>`<div class="card tr-card" onclick="openDetail(${p.id})"><div class="tr-rank">#${i+1} Trending</div><div class="tr-title">${p.title}</div><div class="tr-meta">${p.cat} · ${p.diff}</div></div>`).join('');
+}
+function renderHomeGrid(){
+  document.getElementById('homeGrid').innerHTML=PROMPTS.slice(0,6).map(buildCard).join('');
+}
+function renderHomeGamesPreview(){
+  const games=[
+    {id:'snake',icon:'🐍',title:'Snake & Apple',desc:'Eat apples, grow your snake!',pts:'+50 pts'},
+    {id:'tictactoe',icon:'❌',title:'Tic-Tac-Toe',desc:'Beat the AI to earn rewards!',pts:'+30 pts'},
+    {id:'quiz',icon:'🧠',title:'Quiz Challenge',desc:'Answer questions to unlock prompts!',pts:'+100 pts'},
+    {id:'games',icon:'🎮',title:'More Games',desc:'Snake & Ladder, Ludo coming soon!',pts:'Rewards'},
+  ];
+  document.getElementById('homeGamesPreview').innerHTML=games.map(g=>`<div class="card game-card" onclick="showPage('${g.id}')"><div class="game-icon-box" style="background:rgba(99,102,241,0.12)">${g.icon}</div><div class="game-ttl">${g.title}</div><div class="game-desc">${g.desc}</div><div class="pts-pill"><i class="fas fa-star"></i>${g.pts}</div></div>`).join('');
+}
+
+/* ════════════════════════════════════════════
+   PROMPT CARDS
+════════════════════════════════════════════ */
+function buildCard(p){
+  const isFav=favs.includes(p.id);
+  const dc=p.diff==='Beginner'?'b-bg':p.diff==='Pro'?'b-pro':'b-adv';
+  const tags=p.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  return`<div class="card pc" onclick="openDetail(${p.id})">
+    <div class="pc-head"><div class="pc-icon" style="background:${p.ibg};color:${p.ic}">${p.icon}</div><div class="pc-bads"><span class="badge ${dc}">${p.diff}</span>${p.hot?'<span class="badge b-hot">🔥</span>':''}</div></div>
+    <div class="pc-title">${p.title}</div>
+    <div class="pc-desc">${p.desc}</div>
+    <div class="pc-tags">${tags}</div>
+    <div class="pc-foot">
+      <div class="hrt${isFav?' on':''}" onclick="toggleFav(event,${p.id})" title="Save">${isFav?'❤️':'🤍'}</div>
+      <button class="cp-btn" onclick="cpCard(event,${p.id},this)"><i class="fas fa-copy"></i> Copy</button>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   LIBRARY
+════════════════════════════════════════════ */
+function libFavMode(el,mode){
+  libFavOnly=mode;
+  document.querySelectorAll('#page-library .fchip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');renderLib();
+}
+function renderLib(){
+  const q=(document.getElementById('libQ').value||'').toLowerCase();
+  const cat=document.getElementById('libCat').value;
+  const diff=document.getElementById('libDiff').value;
+  let list=PROMPTS.filter(p=>{
+    if(libFavOnly&&!favs.includes(p.id))return false;
+    if(cat&&p.cat!==cat)return false;
+    if(diff&&p.diff!==diff)return false;
+    if(q&&!p.title.toLowerCase().includes(q)&&!p.desc.toLowerCase().includes(q)&&!p.tags.join(' ').includes(q))return false;
+    return true;
+  });
+  document.getElementById('libGrid').innerHTML=list.length?list.map(buildCard).join(''):'';
+  document.getElementById('libEmpty').style.display=list.length?'none':'block';
+}
+
+/* ════════════════════════════════════════════
+   FAVORITES
+════════════════════════════════════════════ */
+function toggleFav(e,id){
+  e.stopPropagation();
+  if(!curUser){showToast('Login to save prompts!');showPage('auth');return;}
+  const i=favs.indexOf(id);
+  if(i>-1){favs.splice(i,1);showToast('Removed from favorites');}
+  else{favs.push(id);showToast('Saved to favorites ❤️');addActivity('❤️','Saved: '+PROMPTS.find(p=>p.id===id).title);}
+  saveState();
+  if(document.getElementById('page-library').classList.contains('on'))renderLib();
+  if(document.getElementById('page-home').classList.contains('on'))renderHomeGrid();
+}
+
+/* ════════════════════════════════════════════
+   COPY PROMPT
+════════════════════════════════════════════ */
+function cpCard(e,id,btn){
+  e.stopPropagation();
+  const p=PROMPTS.find(x=>x.id===id);if(!p)return;
+  navigator.clipboard.writeText(p.prompt).then(()=>{
+    btn.innerHTML='<i class="fas fa-check"></i> Copied!';btn.classList.add('ok');
+    showToast('Copied Successfully ✅');
+    if(curUser)addActivity('📋','Copied: '+p.title);
+    setTimeout(()=>{btn.innerHTML='<i class="fas fa-copy"></i> Copy';btn.classList.remove('ok');},2000);
+  });
+}
+function cpText(txt){navigator.clipboard.writeText(txt).then(()=>showToast('Copied Successfully ✅'));}
+
+/* ════════════════════════════════════════════
+   DETAIL PAGE
+════════════════════════════════════════════ */
+function openDetail(id){
+  curDetailId=id;
+  const p=PROMPTS.find(x=>x.id===id);if(!p)return;
+  const related=PROMPTS.filter(x=>x.cat===p.cat&&x.id!==id).slice(0,3);
+  const tips=(p.tips||[]).map((t,i)=>`<div class="tip-item"><div class="tip-num">${i+1}</div><div style="font-size:0.82rem;line-height:1.6">${t}</div></div>`).join('');
+  document.getElementById('detailInner').innerHTML=`
+    <div class="back-btn" onclick="showPage('library')"><i class="fas fa-arrow-left"></i> Back to Library</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div class="pc-icon" style="background:${p.ibg};color:${p.ic};width:50px;height:50px;border-radius:14px;font-size:1.4rem">${p.icon}</div>
+      <div><div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:3px">${p.cat} · ${p.diff}</div><h2 class="h2" style="font-size:1.6rem">${p.title}</h2></div>
+    </div>
+    <p class="sub" style="margin-bottom:22px">${p.desc}</p>
+    <div style="font-size:0.72rem;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:10px">FULL PROMPT</div>
+    <div class="detail-prompt-box">
+      <button class="cp-btn btn-sm box-copy" onclick="cpText(\`${p.prompt.replace(/`/g,'\\`')}\`)"><i class="fas fa-copy"></i> Copy All</button>
+      <div style="padding-right:90px">${p.prompt}</div>
+    </div>
+    ${tips?`<div style="font-size:0.72rem;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:10px">💡 TIPS TO USE</div><div class="card tips-card">${tips}</div>`:''}
+    <div style="font-size:0.72rem;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:10px">🖼 EXAMPLE OUTPUT</div>
+    <div class="ex-img"><i class="fas fa-image" style="font-size:2rem;opacity:0.3"></i><span>Example output placeholder</span></div>
+    ${related.length?`<div style="font-size:0.72rem;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin:22px 0 12px">RELATED PROMPTS</div><div class="prompts-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${related.map(buildCard).join('')}</div>`:''}
+  `;
+  showPage('detail');
+  if(curUser)addActivity('👁️','Viewed: '+p.title);
+}
+
+/* ════════════════════════════════════════════
+   PHOTO / VIDEO
+════════════════════════════════════════════ */
+function renderPhoto(tab){
+  document.getElementById('photoGrid').innerHTML=PHOTO_DATA[tab].map(item=>`
+    <div class="card pv-card">
+      <div class="pv-thumb" style="background:${item.bg}"><span style="font-size:2.5rem">${item.emoji}</span></div>
+      <div class="pv-body"><div class="pv-title">${item.title}</div><div class="pv-sub">${item.desc}</div>
+      <button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="cpText(\`${item.prompt.replace(/`/g,'\\`')}\`)"><i class="fas fa-copy"></i> Copy Prompt</button></div>
+    </div>`).join('');
+}
+function setPhotoTab(tab,el){
+  document.querySelectorAll('#page-photo .st').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');renderPhoto(tab);
+}
+function renderVideo(tab){
+  document.getElementById('videoGrid').innerHTML=VIDEO_DATA[tab].map(item=>`
+    <div class="card pv-card">
+      <div class="pv-thumb" style="background:${item.bg}"><span style="font-size:2.5rem">${item.emoji}</span><div class="pv-play"><i class="fas fa-play"></i></div></div>
+      <div class="pv-body"><div class="pv-title">${item.title}</div><div class="pv-sub">${item.desc}</div>
+      <button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="showToast('Video prompt copied! 🎬')"><i class="fas fa-copy"></i> Copy Script</button></div>
+    </div>`).join('');
+}
+function setVideoTab(tab,el){
+  document.querySelectorAll('#page-video .st').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');renderVideo(tab);
+}
+
+/* ════════════════════════════════════════════
+   COMMUNITY
+════════════════════════════════════════════ */
+function renderCommunity(){
+  document.getElementById('commCount').textContent=communityPrompts.length+' prompts';
+  document.getElementById('communityList').innerHTML=communityPrompts.map(c=>`
+    <div class="card comm-card">
+      <div class="cc-header"><div class="cc-ava" style="background:${c.ava}">${c.author.charAt(0)}</div><div><div class="cc-name">${c.author}</div><div class="cc-time">${c.time} · ${c.cat}</div></div></div>
+      <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;font-family:var(--font2)">${c.title}</div>
+      <div class="cc-prompt">${c.prompt}</div>
+      <div class="cc-foot"><div></div><button class="cp-btn btn-sm" onclick="cpText(\`${c.prompt.replace(/`/g,'\\`')}\`)"><i class="fas fa-copy"></i> Copy</button></div>
+    </div>`).join('');
+}
+function submitCommunityPrompt(){
+  if(!curUser){showToast('Login to submit prompts!');showPage('auth');return;}
+  const t=document.getElementById('commTitle').value.trim();
+  const cat=document.getElementById('commCat').value;
+  const p=document.getElementById('commPrompt').value.trim();
+  if(!t||!p){showToast('Please fill title and prompt ⚠️');return;}
+  const colors=['#6366f1','#10b981','#f97316','#a855f7','#f43f5e','#06b6d4'];
+  communityPrompts.unshift({author:curUser.name.split(' ')[0],ava:colors[Math.floor(Math.random()*colors.length)],title:t,cat,prompt:p,time:'Just now'});
+  document.getElementById('commTitle').value='';
+  document.getElementById('commPrompt').value='';
+  addPts(20,'Community prompt submitted');
+  addActivity('📤','Submitted: '+t);
+  renderCommunity();
+  showToast('Prompt submitted! +20 pts 🚀');
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+function updateDash(){
+  if(!curUser)return;
+  document.getElementById('dashAvaBig').textContent=curUser.name.charAt(0).toUpperCase();
+  document.getElementById('dashName').textContent=curUser.name;
+  document.getElementById('dashEmail').textContent=curUser.email;
+  document.getElementById('dashBadge').textContent=getBadge(pts);
+  document.getElementById('dPts').textContent=pts;
+  document.getElementById('dGames').textContent=gamesPlayed;
+  document.getElementById('dQuiz').textContent=quizzesDone;
+  document.getElementById('dUnlocked').textContent=unlocked;
+  document.getElementById('dashFavsCount').textContent=favs.length+' favorites';
+  // progress bars
+  const levels=[{lbl:'Beginner',need:100},{lbl:'Starter',need:500},{lbl:'Rising',need:1000},{lbl:'Expert',need:2000},{lbl:'Master',need:3000},{lbl:'Legend',need:5000}];
+  const cur=levels.find(l=>pts<l.need)||levels[levels.length-1];
+  const prev=levels[levels.indexOf(cur)-1];
+  const prog=prev?Math.min(100,((pts-prev.need)/(cur.need-prev.need))*100):Math.min(100,(pts/100)*100);
+  document.getElementById('dashProgressBars').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2);margin-bottom:6px"><span>Level Progress → ${cur.lbl}</span><span>${pts}/${cur.need} pts</span></div>
+      <div style="height:8px;background:var(--surface2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${prog}%;background:var(--g1);border-radius:99px;transition:width 0.6s ease"></div></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2);margin-bottom:6px"><span>Games Played</span><span>${gamesPlayed}</span></div>
+      <div style="height:8px;background:var(--surface2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${Math.min(100,gamesPlayed*10)}%;background:var(--g2);border-radius:99px"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2);margin-bottom:6px"><span>Quizzes Completed</span><span>${quizzesDone}</span></div>
+      <div style="height:8px;background:var(--surface2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${Math.min(100,quizzesDone*20)}%;background:var(--g3);border-radius:99px"></div></div>
+    </div>`;
+  // activity
+  const acts=activityLog.slice(0,6);
+  document.getElementById('activityFeed').innerHTML=acts.length?acts.map(a=>`<div class="act-item"><div class="act-icon" style="background:var(--surface2)">${a.icon}</div><div class="act-info"><div class="act-title">${a.title}</div><div class="act-time">${a.time}</div></div></div>`).join(''):'<div style="color:var(--text3);font-size:0.82rem">No activity yet. Play games and explore prompts!</div>';
+  // saved prompts
+  const saved=PROMPTS.filter(p=>favs.includes(p.id));
+  if(saved.length){document.getElementById('dashSavedGrid').innerHTML=saved.map(buildCard).join('');document.getElementById('dashNoFavs').style.display='none';}
+  else{document.getElementById('dashSavedGrid').innerHTML='';document.getElementById('dashNoFavs').style.display='block';}
+}
+
+/* ════════════════════════════════════════════
+   GAMES PAGE
+════════════════════════════════════════════ */
+function renderGamesPage(){
+  updateDash();
+  // stat row
+  const sr=[{icon:'⭐',num:pts,lbl:'Total Points'},{icon:'🏆',num:getBadge(pts),lbl:'Badge Level'},{icon:'🔓',num:unlocked,lbl:'Prompts Unlocked'}];
+  document.getElementById('gamesStatRow').innerHTML=sr.map(s=>`<div class="card" style="padding:18px;text-align:center"><div style="font-size:1.5rem;margin-bottom:6px">${s.icon}</div><div style="font-family:var(--font2);font-size:1.4rem;font-weight:900;color:var(--accent)">${s.num}</div><div style="font-size:0.75rem;color:var(--text2)">${s.lbl}</div></div>`).join('');
+  const games=[
+    {id:'snake',icon:'🐍',ibg:'rgba(249,115,22,0.12)',title:'Snake & Apple',desc:'Classic snake arcade game. Eat apples and beat your high score!',pts:'+50 pts per game'},
+    {id:'tictactoe',icon:'❌',ibg:'rgba(99,102,241,0.12)',title:'Tic-Tac-Toe vs AI',desc:'Play X-O against the AI. Win 3 in a row to unlock a prompt!',pts:'+30 pts per win'},
+    {id:'quiz',icon:'🧠',ibg:'rgba(168,85,247,0.12)',title:'Quiz Challenge',desc:'6 categories, 10 questions each. High scores unlock prompts!',pts:'+10 pts / question'},
+    {id:'games',icon:'🎲',ibg:'rgba(16,185,129,0.12)',title:'Snake & Ladder',desc:'Coming soon! Challenge the AI in classic board games.',pts:'+100 pts per win',cs:true},
+    {id:'games',icon:'🀄',ibg:'rgba(244,63,94,0.12)',title:'Ludo vs AI',desc:'Coming soon! Compete in Ludo for exclusive prompt rewards.',pts:'+150 pts per win',cs:true},
+  ];
+  document.getElementById('mainGamesGrid').innerHTML=games.map(g=>`<div class="card game-card" onclick="${g.cs?"showToast('🚧 Coming Soon! Stay tuned.')":"showPage('"+g.id+"')"}"><div class="game-icon-box" style="background:${g.ibg}">${g.icon}</div><div class="game-ttl">${g.title}${g.cs?' <span style="font-size:0.6rem;background:rgba(244,63,94,0.2);color:#f43f5e;padding:2px 7px;border-radius:5px;vertical-align:middle">SOON</span>':''}</div><div class="game-desc">${g.desc}</div><div class="pts-pill"><i class="fas fa-star"></i>${g.pts}</div></div>`).join('');
+}
+function renderLB(){
+  const board=[...LEADERBOARD];
+  if(curUser){board.push({name:'You',pts,badge:getBadge(pts).split(' ')[1],ava:'😊'});board.sort((a,b)=>b.pts-a.pts);}
+  const rankColors=['#f59e0b','#9ca3af','#f97316'];
+  document.getElementById('lbContainer').innerHTML=board.slice(0,8).map((u,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank" style="background:${i<3?rankColors[i]+'22':' var(--surface2)'};color:${i<3?rankColors[i]:'var(--text3)'}">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
+      <div class="lb-ava" style="background:var(--surface2)">${u.ava}</div>
+      <div class="lb-name">${u.name}${u.name==='You'?'<span style="font-size:0.7rem;color:var(--accent2);margin-left:8px">← you</span>':''}</div>
+      <span class="badge-lv">${getBadge(u.pts).replace(/[🏆⚡🔥🌟🎮🆕]/g,'')}</span>
+      <div class="lb-pts">⭐ ${u.pts.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════
+   SNAKE GAME
+════════════════════════════════════════════ */
+function initSnakeCanvas(){
+  const c=document.getElementById('snakeCanvas');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#060912';ctx.fillRect(0,0,360,360);
+  ctx.fillStyle='rgba(99,102,241,0.3)';ctx.font='bold 16px Plus Jakarta Sans';
+  ctx.textAlign='center';ctx.fillText('Press START or Space to play',180,185);
+  document.getElementById('sBest').textContent=localStorage.getItem('snakeBest')||0;
+}
+function startSnake(){
+  if(sLoop)clearInterval(sLoop);
+  snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];
+  sDir='RIGHT';sPending='RIGHT';sScoreVal=0;sRunning=true;
+  document.getElementById('sScore').textContent=0;
+  document.getElementById('sStatus').textContent='Playing...';
+  placeApple();
+  sLoop=setInterval(snakeTick,130);
+  if(curUser){gamesPlayed++;saveState();updateDash();}
+}
+function placeApple(){
+  do{sApple={x:Math.floor(Math.random()*SGRID),y:Math.floor(Math.random()*SGRID)}}
+  while(snake.some(s=>s.x===sApple.x&&s.y===sApple.y));
+}
+function snakeTick(){
+  sDir=sPending;
+  const h={...snake[0]};
+  if(sDir==='UP')h.y--;else if(sDir==='DOWN')h.y++;else if(sDir==='LEFT')h.x--;else h.x++;
+  if(h.x<0||h.x>=SGRID||h.y<0||h.y>=SGRID||snake.some(s=>s.x===h.x&&s.y===h.y)){snakeGameOver();return;}
+  const ate=h.x===sApple.x&&h.y===sApple.y;
+  snake.unshift(h);
+  if(!ate)snake.pop();
+  else{sScoreVal+=10;document.getElementById('sScore').textContent=sScoreVal;placeApple();}
+  drawSnake();
+}
+function drawSnake(){
+  const c=document.getElementById('snakeCanvas');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#060912';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='rgba(255,255,255,0.02)';ctx.lineWidth=0.5;
+  for(let i=0;i<=SGRID;i++){ctx.beginPath();ctx.moveTo(i*SCELL,0);ctx.lineTo(i*SCELL,SGRID*SCELL);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*SCELL);ctx.lineTo(SGRID*SCELL,i*SCELL);ctx.stroke();}
+  // apple
+  const ag=ctx.createRadialGradient(sApple.x*SCELL+SCELL/2,sApple.y*SCELL+SCELL/2,2,sApple.x*SCELL+SCELL/2,sApple.y*SCELL+SCELL/2,SCELL/2);
+  ag.addColorStop(0,'#f43f5e');ag.addColorStop(1,'#be123c');
+  ctx.fillStyle=ag;ctx.shadowColor='#f43f5e';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(sApple.x*SCELL+SCELL/2,sApple.y*SCELL+SCELL/2,SCELL/2-2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  snake.forEach((s,i)=>{
+    const g=ctx.createLinearGradient(s.x*SCELL,s.y*SCELL,s.x*SCELL+SCELL,s.y*SCELL+SCELL);
+    g.addColorStop(0,i===0?'#6366f1':'#1d4ed8');g.addColorStop(1,i===0?'#a855f7':'#1e40af');
+    ctx.fillStyle=g;ctx.shadowColor='rgba(99,102,241,0.4)';ctx.shadowBlur=i===0?8:3;
+    ctx.beginPath();ctx.roundRect(s.x*SCELL+2,s.y*SCELL+2,SCELL-4,SCELL-4,i===0?SCELL/2-1:4);ctx.fill();ctx.shadowBlur=0;
+  });
+}
+function snakeGameOver(){
+  clearInterval(sLoop);sRunning=false;
+  const best=Math.max(sScoreVal,parseInt(localStorage.getItem('snakeBest')||0));
+  localStorage.setItem('snakeBest',best);
+  document.getElementById('sBest').textContent=best;
+  document.getElementById('sStatus').textContent=`Game Over! Score: ${sScoreVal}`;
+  const c=document.getElementById('snakeCanvas');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#f0f0f5';ctx.font='bold 22px Plus Jakarta Sans';ctx.textAlign='center';
+  ctx.fillText('GAME OVER',c.width/2,c.height/2-15);
+  ctx.font='16px Plus Jakarta Sans';ctx.fillStyle='#6366f1';
+  ctx.fillText(`Score: ${sScoreVal}`,c.width/2,c.height/2+15);
+  if(curUser&&sScoreVal>0){addPts(Math.floor(sScoreVal/2),'Snake game');}
+  if(sScoreVal>=50){showReward();}
+  else if(sScoreVal>0){showToast(`Game Over! Score: ${sScoreVal}. +${Math.floor(sScoreVal/2)} pts!`);}
+}
+document.addEventListener('keydown',e=>{
+  const page=document.getElementById('page-snake');
+  if(!page||!page.classList.contains('on'))return;
+  if(e.code==='Space'){if(!sRunning)startSnake();}
+  else if(['ArrowUp','KeyW'].includes(e.code)&&sDir!=='DOWN')sPending='UP';
+  else if(['ArrowDown','KeyS'].includes(e.code)&&sDir!=='UP')sPending='DOWN';
+  else if(['ArrowLeft','KeyA'].includes(e.code)&&sDir!=='RIGHT')sPending='LEFT';
+  else if(['ArrowRight','KeyD'].includes(e.code)&&sDir!=='LEFT')sPending='RIGHT';
+});
+
+/* ════════════════════════════════════════════
+   TIC TAC TOE
+════════════════════════════════════════════ */
+function initTTT(){
+  tttBoard=Array(9).fill('');tttActive=true;
+  document.getElementById('tttStatus').textContent='Your turn (X)';
+  document.getElementById('tttWins').textContent=tttWins;
+  renderTTT();
+}
+function renderTTT(){
+  document.getElementById('tttBoard').innerHTML=tttBoard.map((c,i)=>`<div class="ttt-cell${c?' taken':''} ${c.toLowerCase()}" onclick="tttClick(${i})">${c}</div>`).join('');
+}
+function tttClick(i){
+  if(!tttActive||tttBoard[i])return;
+  tttBoard[i]='X';renderTTT();
+  const w=checkWin(tttBoard,'X');
+  if(w){highlightWin(w);document.getElementById('tttStatus').textContent='You win! 🎉 +30 pts';tttActive=false;tttWins++;document.getElementById('tttWins').textContent=tttWins;if(curUser){addPts(30,'Tic-Tac-Toe win');tttWins=tttWins;saveState();}showReward();return;}
+  if(!tttBoard.includes('')){document.getElementById('tttStatus').textContent="It's a draw!";tttActive=false;return;}
+  document.getElementById('tttStatus').textContent='AI thinking...';
+  setTimeout(aiMove,500);
+}
+function aiMove(){
+  // minimax-lite: try to win, block, else random
+  const board=[...tttBoard];
+  let move=findBest(board,'O')||findBest(board,'X');
+  if(move===null)move=board.findIndex(c=>!c);
+  tttBoard[move]='O';renderTTT();
+  const w=checkWin(tttBoard,'O');
+  if(w){highlightWin(w);document.getElementById('tttStatus').textContent='AI wins! Better luck next time.';tttActive=false;return;}
+  if(!tttBoard.includes('')){document.getElementById('tttStatus').textContent="It's a draw!";tttActive=false;return;}
+  document.getElementById('tttStatus').textContent='Your turn (X)';
+}
+function findBest(board,player){
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const [a,b,c] of lines){
+    if(board[a]===player&&board[b]===player&&!board[c])return c;
+    if(board[a]===player&&board[c]===player&&!board[b])return b;
+    if(board[b]===player&&board[c]===player&&!board[a])return a;
+  }
+  return null;
+}
+function checkWin(board,p){
+  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  return lines.find(([a,b,c])=>board[a]===p&&board[b]===p&&board[c]===p)||null;
+}
+function highlightWin(combo){
+  const cells=document.querySelectorAll('.ttt-cell');
+  combo.forEach(i=>cells[i].classList.add('win-cell'));
+}
+function resetTTT(){initTTT();}
+
+/* ════════════════════════════════════════════
+   QUIZ
+════════════════════════════════════════════ */
+function renderQuizCats(){
+  document.getElementById('qCatView').style.display='block';
+  document.getElementById('qPlayView').style.display='none';
+  document.getElementById('qResView').style.display='none';
+  document.getElementById('quizCatGrid').innerHTML=Object.entries(QUIZ_DATA).map(([k,v])=>`
+    <div class="card qz-cat" style="background:${v.color}12;border-color:${v.color}25" onclick="startQuiz('${k}')">
+      <div class="qz-cat-icon">${v.icon}</div>
+      <div class="qz-cat-name">${v.name}</div>
+      <div class="qz-cat-cnt">10 questions</div>
+    </div>`).join('');
+}
+function startQuiz(cat){
+  curQuizCat=cat;
+  quizQs=[...QUIZ_DATA[cat].qs].sort(()=>Math.random()-0.5).slice(0,10);
+  quizIdx=0;quizScore=0;qAnswered=false;
+  document.getElementById('qCatView').style.display='none';
+  document.getElementById('qPlayView').style.display='block';
+  document.getElementById('qResView').style.display='none';
+  showQ();
+  if(curUser){gamesPlayed++;quizzesDone++;saveState();}
+}
+function showQ(){
+  qAnswered=false;
+  const q=quizQs[quizIdx];
+  document.getElementById('qNum').textContent=quizIdx+1;
+  document.getElementById('qSc').textContent=quizScore;
+  document.getElementById('qPFill').style.width=(quizIdx/10*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qOpts').innerHTML=q.o.map((o,i)=>`<div class="q-opt" onclick="answerQ(${i})">${o}</div>`).join('');
+  document.getElementById('qNextWrap').style.display='none';
+}
+function answerQ(idx){
+  if(qAnswered)return;qAnswered=true;
+  const q=quizQs[quizIdx];
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.classList.add('off'));
+  if(idx===q.a){opts[idx].classList.add('right');quizScore+=10;if(curUser)addPts(10,'Quiz question correct');}
+  else{opts[idx].classList.add('wrong');opts[q.a].classList.add('right');}
+  document.getElementById('qNextWrap').style.display='block';
+}
+function nextQ(){quizIdx++;if(quizIdx>=10)showQResult();else showQ();}
+function showQResult(){
+  document.getElementById('qPlayView').style.display='none';
+  document.getElementById('qResView').style.display='block';
+  const pct=Math.round(quizScore/100*100);
+  document.getElementById('qFinalScore').textContent=quizScore+'/100';
+  document.getElementById('qResMsg').textContent=pct>=80?'🏆 Outstanding! Reward unlocked!':pct>=60?'👍 Great job! Keep it up!':'😅 Good try! Play again!';
+  if(curUser)saveState();
+  if(pct>=60)showReward();
+}
+function quitQuiz(){renderQuizCats();}
+
+/* ════════════════════════════════════════════
+   BLOG
+════════════════════════════════════════════ */
+function renderBlog(){
+  document.getElementById('blogGrid').innerHTML=BLOG_DATA.map(b=>`
+    <div class="card blog-card" onclick="showToast('Opening: ${b.title.substring(0,30)}...')">
+      <div class="blog-thumb" style="background:${b.bg}">${b.emoji}</div>
+      <div class="blog-body">
+        <div style="margin-bottom:8px"><span class="tag">${b.cat}</span></div>
+        <div class="blog-ttl">${b.title}</div>
+        <div class="blog-ex">${b.excerpt}</div>
+        <div class="blog-meta"><i class="fas fa-clock"></i>${b.read} read<span>·</span>${b.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════
+   REWARD POPUP
+════════════════════════════════════════════ */
+function showReward(){
+  unlocked++;if(curUser)saveState();
+  document.getElementById('rwPromptText').textContent=REWARD_PROMPTS[Math.floor(Math.random()*REWARD_PROMPTS.length)];
+  document.getElementById('rewardOverlay').classList.add('open');
+}
+function closeReward(){document.getElementById('rewardOverlay').classList.remove('open');}
+function copyReward(){navigator.clipboard.writeText(document.getElementById('rwPromptText').textContent).then(()=>{showToast('Reward prompt copied! 🎉');closeReward();});}
+
+/* ════════════════════════════════════════════
+   CHATBOT
+════════════════════════════════════════════ */
+const CHAT_KB={
+  'prompts':['JAGA AI has 1000+ prompts across Image Generation, ChatGPT, Coding, Marketing, Study, Video, and Music categories. Browse the Library page to explore them all!','Use the search bar or category filter in the Library to find specific prompts instantly.'],
+  'copy':['Click the "Copy" button on any prompt card or the detail page. You\'ll see a "Copied Successfully ✅" confirmation.','Prompts are copied to your clipboard instantly. Just paste (Ctrl+V / Cmd+V) anywhere!'],
+  'games':['Play Snake & Apple or Tic-Tac-Toe to earn points. Win games to unlock exclusive reward prompts!','Each game earns different points: Snake: +50 pts, Tic-Tac-Toe win: +30 pts, Quiz correct answer: +10 pts.'],
+  'points':['Earn points by playing games, completing quizzes, and submitting community prompts. Points level up your badge!','Point milestones: 500=Starter, 1000=Rising, 2000=Expert, 3000=Master, 5000=Legend.'],
+  'login':['Click "Sign In" in the top right. You can also try demo@jagai.ai / demo123 to explore as a demo user!','Create your free account to save favorites, track points, and access the community.'],
+  'hindi':['Click the "हि" button in the navbar to switch to Hindi interface. Click "EN" to switch back.','JAGA AI supports English and Hindi language interfaces. Toggle anytime!'],
+  'community':['Visit the Community page to submit your own prompts and see what others have shared.','Submitting a quality prompt earns you +20 points and credits your name!'],
+  'favorite':['Click the heart ❤️ icon on any prompt card to save it. View saved prompts in your Dashboard.','All favorites are saved locally and linked to your account.'],
+  'quiz':['Try 6 quiz categories: General Knowledge, Cricket, Bollywood, Technology, AI & Internet, Fun Trivia. Score 60%+ to unlock a reward!','Each correct quiz answer earns +10 points. Complete a quiz to potentially unlock an exclusive prompt!'],
+  'dark':['Click the moon 🌙 icon in the navbar to toggle between dark and light mode.','JAGA AI has a fully designed dark mode and light mode. Try both!'],
+};
+function initChat(){
+  const msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML='';
+  addMsg('bot','👋 Hi! I\'m your JAGA AI assistant. How can I help you today? Ask me about prompts, games, features, or anything!');
+}
+function addMsg(type,text){
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg msg-'+type;d.textContent=text;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function toggleChat(){
+  const w=document.getElementById('chatWindow');
+  const isOpen=w.classList.contains('open');
+  w.classList.toggle('open');
+  if(!isOpen&&document.getElementById('chatMsgs').children.length===0)initChat();
+}
+function sendChat(){
+  const inp=document.getElementById('chatInp');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';
+  addMsg('user',q);
+  setTimeout(()=>{
+    const ql=q.toLowerCase();
+    let found=false;
+    for(const [key,responses] of Object.entries(CHAT_KB)){
+      if(ql.includes(key)){
+        addMsg('bot',responses[Math.floor(Math.random()*responses.length)]);
+        found=true;break;
+      }
+    }
+    if(!found){
+      const defaults=['Great question! Try browsing the Library for prompts related to that.','I can help with prompts, games, quiz, and navigation. Try asking about any of those!','Visit our Contact page to reach the JAGA AI team directly at Jagaaistudio@gmail.com.','Use the search bar on the Home or Library page to find what you\'re looking for!'];
+      addMsg('bot',defaults[Math.floor(Math.random()*defaults.length)]);
+    }
+  },600);
+}
+function qbClick(q){document.getElementById('chatInp').value=q;sendChat();}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ════════════════════════════════════════════
+   HERO SEARCH
+════════════════════════════════════════════ */
+function heroSearch(){
+  const q=document.getElementById('heroQ').value.trim();
+  showPage('library');
+  if(q){document.getElementById('libQ').value=q;renderLib();}
+}
+
+/* ════════════════════════════════════════════
+   SCROLL
+════════════════════════════════════════════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('btt').classList.toggle('show',window.scrollY>300);
+});
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded',()=>{
+  buildNav();
+  // Loading screen
+  setTimeout(()=>{
+    document.getElementById('loadScreen').classList.add('fade');
+    setTimeout(()=>document.getElementById('loadScreen').style.display='none',500);
+    showPage('auth');
+  },2000);
+});
+</script>
+</body>
+</html>
